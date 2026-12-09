@@ -255,4 +255,6 @@ create policy "share code access" on public.shared_results for all to anon using
 
 **HTML版マニュアル：** `/Users/waiyanmyintmyat/group-division-manual.html`
 
+**GitHub：** https://github.com/waiyanDar/group-division.git
+
 何かご不明な点があれば、お気軽にお尋ねください。
