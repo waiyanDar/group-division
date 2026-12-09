@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Group Division — User Manual / 使用説明書</title>
+<style>
+  :root {
+    --bg:#f4f7f9; --card:#ffffff; --primary:#2563eb; --accent:#059669;
+    --text:#1f2937; --muted:#6b7280; --border:#e5e7eb;
+    --shadow:0 10px 25px -5px rgba(0,0,0,.1),0 8px 10px -6px rgba(0,0,0,.1);
+  }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:'Segoe UI',Roboto,'Noto Sans JP','Noto Sans CJK JP',Helvetica,Arial,sans-serif; background:var(--bg); color:var(--text); line-height:1.7; padding:20px; }
+  .container { max-width:860px; margin:0 auto; }
+  header { text-align:center; margin-bottom:20px; }
+  h1 { font-size:2rem; font-weight:800; color:var(--primary); letter-spacing:-.02em; }
+  .subtitle { color:var(--muted); margin-top:6px; }
+  .toolbar { position:sticky; top:0; z-index:10; background:var(--bg); padding:10px 0; display:flex; gap:10px; justify-content:center; flex-wrap:wrap; }
+  .toolbar button { cursor:pointer; font-family:inherit; font-size:.95rem; font-weight:700; border:1px solid var(--border); background:var(--card); color:var(--text); border-radius:999px; padding:8px 20px; }
+  .toolbar button.active { background:var(--primary); border-color:var(--primary); color:#fff; }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:16px; box-shadow:var(--shadow); padding:24px 28px; margin-bottom:20px; }
+  h2 { font-size:1.3rem; margin-bottom:12px; color:var(--primary); }
+  h3 { font-size:1.05rem; margin:18px 0 8px; }
+  p { margin-bottom:10px; }
+  ol, ul { margin:0 0 12px 1.4em; }
+  li { margin-bottom:6px; }
+  .note { background:#eff6ff; border:1px solid #bfdbfe; border-radius:10px; padding:12px 16px; margin:12px 0; font-size:.95rem; }
+  .warn { background:#fef3c7; border-color:#fde68a; }
+  pre { background:#0f172a; color:#e2e8f0; border-radius:10px; padding:16px; overflow-x:auto; font-size:.82rem; line-height:1.55; margin:10px 0 14px; }
+  code { font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; background:var(--border); border-radius:4px; padding:1px 5px; font-size:.9em; }
+  pre code { background:none; padding:0; }
+  table { width:100%; border-collapse:collapse; margin:10px 0 14px; font-size:.95rem; }
+  th, td { border:1px solid var(--border); padding:8px 12px; text-align:left; vertical-align:top; }
+  th { background:var(--bg); }
+  .flow { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:10px 0 14px; font-weight:600; }
+  .flow span { background:#eff6ff; border:1px solid #bfdbfe; border-radius:999px; padding:4px 14px; }
+  .flow b { color:var(--muted); }
+  body[data-manual-lang="en"] .lang-ja { display:none; }
+  body[data-manual-lang="ja"] .lang-en { display:none; }
+  @media (max-width:540px) { .card { padding:18px 16px; } h1 { font-size:1.5rem; } body { padding:12px; } }
+  @media print {
+    body { background:#fff; padding:0; }
+    .toolbar { display:none; }
+    .card { box-shadow:none; break-inside:avoid; }
+  }
+</style>
+</head>
+<body data-manual-lang="en">
+
+<div class="container">
+  <header>
+    <h1>Group Division</h1>
+    <p class="subtitle">User Manual / 使用説明書</p>
+  </header>
+
+  <div class="toolbar">
+    <button type="button" id="langEnBtn" class="active">English</button>
+    <button type="button" id="langJaBtn">日本語</button>
+    <button type="button" id="printBtn">Print / 印刷</button>
+  </div>
+
+  <!-- ============================================================ -->
+  <section class="card">
+    <div class="lang-en">
+      <h2>1. What this app does</h2>
+      <p>Group Division helps a teacher quickly split a class into random groups, or put names in random order. It also keeps a shared history of results and previously saved classes, so every member of the group sees the same classes and results — no accounts needed.</p>
+      <div class="flow"><span>1 · Names</span><b>→</b><span>2 · Class</span><b>→</b><span>3 · Divide</span><b>→</b><span>Results</span></div>
+      <h3>What you need</h3>
+      <ul>
+        <li>A recent browser (Chrome, Edge, Firefox, or Safari).</li>
+        <li>Internet access for sharing (cloud). Without internet the app still works on that device only.</li>
+        <li>The <code>group-division.html</code> file prepared by the owner (see section 2).</li>
+      </ul>
+    </div>
+    <div class="lang-ja">
+      <h2>1. このアプリについて</h2>
+      <p>「グループ分け」は、クラスをランダムにグループ分けしたり、名前をランダムに並べ替えたりするためのアプリです。保存したクラスと結果の履歴はグループで共有されるため、メンバー全員が同じデータを見られます。アカウントは不要です。</p>
+      <div class="flow"><span>1 · 名前</span><b>→</b><span>2 · クラス</span><b>→</b><span>3 · 分ける</span><b>→</b><span>結果</span></div>
+      <h3>必要なもの</h3>
+      <ul>
+        <li>最新のブラウザ（Chrome、Edge、Firefox、Safari）。</li>
+        <li>共有（クラウド）にはインターネット接続。オフラインでも、そのデバイス上だけで使えます。</li>
+        <li>担当者が準備した <code>group-division.html</code> ファイル（2章を参照）。</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============================================================ -->
+  <section class="card">
+    <div class="lang-en">
+      <h2>2. Owner setup (once only)</h2>
+      <p>Only the person preparing the file does this. Members never set anything up.</p>
+      <ol>
+        <li>Create a free project at <b>supabase.com</b>.</li>
+        <li>In the project, open <b>SQL Editor</b>, paste the SQL below, and click <b>Run</b>.</li>
+        <li>Open <b>Settings → API</b>. Copy the <b>Project URL</b> and the <b>publishable key</b> (starts with <code>sb_publishable_</code>).</li>
+        <li>Open <code>group-division.html</code> with a text editor (Notepad / TextEdit). Search for <code>supabaseUrl</code> and paste the URL and key between the quotes. Save the file. This is the correct key to share — <b>never</b> use a <code>sb_secret_…</code> key.</li>
+        <li>Send this file to your members. In the app, click <b>Create New Code</b> (section 3) and send them the code.</li>
+      </ol>
+    </div>
+    <div class="lang-ja">
+      <h2>2. 担当者の準備（最初に一度だけ）</h2>
+      <p>ファイルを用意する担当者だけが行います。メンバー側で設定する必要はありません。</p>
+      <ol>
+        <li><b>supabase.com</b> で無料プロジェクトを作成します。</li>
+        <li>プロジェクトの <b>SQL Editor</b> を開き、下記のSQLを貼り付けて <b>Run</b> をクリックします。</li>
+        <li><b>Settings → API</b> を開き、<b>Project URL</b> と <b>publishable key</b>（<code>sb_publishable_</code> で始まるもの）をコピーします。</li>
+        <li><code>group-division.html</code> をテキストエディタ（メモ帳 / TextEdit）で開き、<code>supabaseUrl</code> を検索して、URLとキーを「'」の間に貼り付けます。ファイルを保存してください。これが正しく公開できるキーです。<code>sb_secret_…</code> のキーは絶対に使わないでください。</li>
+        <li>このファイルをメンバーに送ります。アプリで <b>新しいコードを作成</b>（3章）をクリックし、コードをメンバーに送ります。</li>
+      </ol>
+    </div>
+    <pre><code>create table if not exists public.shared_classes (
+  workspace text not null, name text not null,
+  members jsonb not null default '[]', updated_at timestamptz not null default now(),
+  primary key (workspace, name));
+create table if not exists public.shared_results (
+  workspace text not null, id text not null, payload jsonb not null,
+  client_ts bigint default 0, updated_at timestamptz not null default now(),
+  primary key (workspace, id));
+alter table public.shared_classes enable row level security;
+alter table public.shared_results enable row level security;
+drop policy if exists "share code access" on public.shared_classes;
+create policy "share code access" on public.shared_classes for all to anon using (true) with check (true);
+drop policy if exists "share code access" on public.shared_results;
+create policy "share code access" on public.shared_results for all to anon using (true) with check (true);</code></pre>
+    <div class="lang-en"><div class="note">If the status at the top says “Cloud is not configured”, step 4 was not done. If it says “Cloud unreachable”, check the internet, the URL/key, and that the SQL was run.</div></div>
+    <div class="lang-ja"><div class="note warn">上部の状態が「クラウド未設定」の場合は手順4が未完了です。「クラウドに接続できません」の場合は、インターネット、URLとキー、SQLの実行を確認してください。</div></div>
+  </section>
+
+  <!-- ============================================================ -->
+  <section class="card">
+    <div class="lang-en">
+      <h2>3. Sharing with a code (cloud)</h2>
+      <p>At the top of the app is the <b>Shared Classes (Cloud)</b> panel. It can be hidden/shown with its Hide/Show button; the status line stays visible.</p>
+      <ol>
+        <li><b>First user / owner:</b> click <b>Create New Code</b>. A code such as <code>KETTLE-XXXX-XXXX</code> is created and connected. Classes and result history already on that device are uploaded automatically (a backup is saved first).</li>
+        <li><b>Members:</b> paste the code they received into the box and click <b>Connect</b> (once per device). The browser remembers it.</li>
+        <li>While connected, changes are sent automatically and received automatically — on open, every ~30 seconds while the page is open, and immediately when you return to the tab. A short “Shared data updated” message appears only when something actually arrived.</li>
+        <li><b>Disconnect</b> stops sharing on that device. Data already on the device stays.</li>
+      </ol>
+      <div class="note warn"><b>Keep the code private.</b> Anyone with the file and the code can see and edit that group’s classes and results. Share it only with group members, and prefer first names only for people.</div>
+    </div>
+    <div class="lang-ja">
+      <h2>3. コードで共有する（クラウド）</h2>
+      <p>アプリ上部の <b>共有クラス（クラウド）</b> パネルを使います。表示／非表示ボタンで隠せますが、状態の行は常に表示されます。</p>
+      <ol>
+        <li><b>最初のユーザー／担当者：</b><b>新しいコードを作成</b> をクリックします。<code>KETTLE-XXXX-XXXX</code> のようなコードが作られ接続されます。そのデバイスに既にあるクラスと結果履歴は自動でアップロードされます（先にバックアップが保存されます）。</li>
+        <li><b>メンバー：</b>もらったコードを入力欄に貼り付けて <b>接続</b> をクリックします（デバイスごとに一度だけ）。ブラウザが覚えています。</li>
+        <li>接続中は、変更が自動で送信され、自動で受信されます。開いたとき、ページを開いている間は約30秒ごと、タブに戻ったときすぐに受信します。実際に新しいデータが届いたときだけ「共有データが更新されました」と短く表示されます。</li>
+        <li><b>切断</b> するとそのデバイスでの共有が止まります。デバイス内のデータは残ります。</li>
+      </ol>
+      <div class="note warn"><b>コードは秘密にしてください。</b>ファイルとコードを持っている人は、そのグループのクラスと結果を見て編集できます。メンバーにだけ共有し、人の名前は姓なし（ファーストネームのみ）を推奨します。</div>
+    </div>
+  </section>
+
+  <!-- ============================================================ -->
+  <section class="card">
+    <div class="lang-en">
+      <h2>4. Step 1 — Add names</h2>
+      <ul>
+        <li>Type a name and click <b>Add</b> (or press Enter). Duplicate names are refused.</li>
+        <li>Click <b>Paste a list</b>, paste names (one per line or separated by commas/semicolons), then <b>Add all</b>.</li>
+        <li>Remove one name with its <b>×</b> button. The badge shows how many names there are.</li>
+        <li><b>Clear all</b> asks for a second tap within 3 seconds, so names are not lost by accident.</li>
+      </ul>
+      <h2>5. Step 2 — Classes</h2>
+      <ul>
+        <li><b>Save Names:</b> type a class name, then save the current names as that class. Saving an existing name is refused — use Update instead.</li>
+        <li><b>Select / chips:</b> choose a class in the dropdown, or tap its chip. Choosing a class also filters the result history to that class.</li>
+        <li><b>Load Names:</b> replaces the working list with that class’s members and filters the history to it.</li>
+        <li><b>Update Class:</b> overwrites the selected class with the current names (shared with the group).</li>
+        <li><b>Delete Class:</b> deletes the selected class for the group.</li>
+      </ul>
+      <h2>6. Step 3 — Divide</h2>
+      <ol>
+        <li>Choose <b>Group into N groups</b> (set the number of groups; the hint below shows about how many people per group) or <b>Randomly sort / shuffle</b>.</li>
+        <li>Optionally type a <b>Remark / Note</b> — before or after starting; it is attached to the saved result.</li>
+        <li>Click <b>Start</b>. Each start creates a new random result and saves it to the history (and to the cloud, if connected).</li>
+      </ol>
+      <div class="note">The result is tagged automatically: the selected class if there is one, otherwise the typed class name, otherwise an existing class with the same names, otherwise a new <b>Class 1, Class 2, …</b> is created from the current names. Old results without a class get one automatically when at least 75% of their members belong to a class; the rest stay under <b>No class</b>.</div>
+    </div>
+    <div class="lang-ja">
+      <h2>4. ステップ1 — 名前を追加</h2>
+      <ul>
+        <li>名前を入力して <b>追加</b> をクリックします（Enterキーでも可）。同じ名前は追加できません。</li>
+        <li><b>リストを貼り付け</b> をクリックし、名前を貼り付けて（1行に1つ、またはカンマ・セミコロン区切り）<b>すべて追加</b> を押します。</li>
+        <li>1つ削除するには <b>×</b> ボタンを押します。人数がバッジに表示されます。</li>
+        <li><b>すべて消去</b> は、3秒以内にもう一度タップした場合のみ実行されます。誤って消えることはありません。</li>
+      </ul>
+      <h2>5. ステップ2 — クラス</h2>
+      <ul>
+        <li><b>名前を保存：</b>クラス名を入力し、現在の名前をそのクラスとして保存します。既にある名前では保存できません（更新を使います）。</li>
+        <li><b>選択／チップ：</b>ドロップダウンでクラスを選ぶか、チップをタップします。クラスを選ぶと結果履歴もそのクラスで絞り込まれます。</li>
+        <li><b>名前を読み込み：</b>作業リストをそのクラスのメンバーに置き換え、履歴もそのクラスで絞り込みます。</li>
+        <li><b>クラスを更新：</b>選んだクラスを現在の名前に上書きします（グループで共有）。</li>
+        <li><b>クラスを削除：</b>選んだクラスをグループから削除します。</li>
+      </ul>
+      <h2>6. ステップ3 — 分ける</h2>
+      <ol>
+        <li><b>グループに分ける</b>（グループ数を指定。下のヒントに1グループあたりの人数の目安が出ます）か、<b>ランダムに並べ替える</b> を選びます。</li>
+        <li><b>備考 / メモ</b> は開始前・開始後のどちらでも入力できます。結果に一緒に保存されます。</li>
+        <li><b>開始</b> をクリックします。毎回新しいランダム結果が作られ、履歴に保存されます（接続中はクラウドにも送信）。</li>
+      </ol>
+      <div class="note">結果のクラス名は自動で決まります。選択中のクラス → 入力したクラス名 → 同じ名前の既存クラス → 新しい <b>Class 1、Class 2、…</b> の順です。古い結果でクラス名がないものは、メンバーの75%以上がそのクラスに属する場合に自動で付きます。それ以外は <b>クラスなし</b> に残ります。</div>
+    </div>
+  </section>
+
+  <!-- ============================================================ -->
+  <section class="card">
+    <div class="lang-en">
+      <h2>7. Results and history</h2>
+      <ul>
+        <li>Groups appear as cards; random sort appears as a numbered list. Click <b>Reset &amp; Start Over</b> to clear the current names/session (saved classes and history remain).</li>
+        <li>The <b>Saved Results History</b> card is at the very bottom. Use <b>Filter by class</b> to show only one class, **No class**, or **All classes**; Hide/Show collapses it.</li>
+        <li><b>View Results</b> shows a past result again (and prepares marks/Shiritori for it). <b>Delete</b> removes it for the group.</li>
+      </ul>
+      <h2>8. Marks (optional)</h2>
+      <ul>
+        <li>Set a <b>Starting mark</b> and click <b>Initialize Marks</b>. Starting above 0 counts <i>down</i> to 0; starting at 0 counts <i>up</i> to the Goal mark you set.</li>
+        <li>Use <b>−1 / +1</b>, or type a value directly. Reaching the goal shows an announcement and adds the name to <b>Reached Goal</b>.</li>
+        <li><b>Reset Marks</b> (appears after a goal is reached) returns scores to the starting mark.</li>
+      </ul>
+      <h2>9. Shiritori game (optional)</h2>
+      <ul>
+        <li>After a result is shown, click <b>Start Shiritori Game</b>. Turns go through the groups (or the sorted names).</li>
+        <li>Enter a word and click <b>Submit</b>. For kanji words, add the reading in half-width parentheses, e.g. <code>車(くるま)</code>.</li>
+        <li>Rules: the word must start with the last sound of the previous word, and must not end with <b>ん / ン</b>. Invalid words are marked ✗.</li>
+        <li>Scoring: with 2 sides, a valid word scores +1 (goal 10). With more than 2, an invalid word scores −1 (starting from 5 down to 0).</li>
+      </ul>
+    </div>
+    <div class="lang-ja">
+      <h2>7. 結果と履歴</h2>
+      <ul>
+        <li>グループはカードで、ランダム順は番号付きリストで表示されます。<b>リセットしてやり直す</b> を押すと、現在の名前とセッションが消えます（保存済みクラスと履歴は残ります）。</li>
+        <li><b>保存済み結果履歴</b> のカードはページの一番下にあります。<b>クラスで絞り込み</b> で1つのクラス、<b>クラスなし</b>、または <b>すべてのクラス</b> を表示できます。表示／非表示で折りたたみます。</li>
+        <li><b>結果を見る</b> で過去の結果を再表示します（マークとしりとりの準備も行います）。<b>削除</b> でグループから削除します。</li>
+      </ul>
+      <h2>8. マーク（任意）</h2>
+      <ul>
+        <li><b>開始マーク</b> を設定して <b>マーク初期化</b> をクリックします。0より大きい開始マークは0へ <i>減少</i> し、0から始める場合は設定したゴールマークへ <i>増加</i> します。</li>
+        <li><b>−1 / +1</b> を使うか、数値を直接入力します。ゴールに到達するとお知らせが表示され、<b>ゴール到達</b> に追加されます。</li>
+        <li><b>マークリセット</b>（ゴール到達後に表示）はスコアを開始マークに戻します。</li>
+      </ul>
+      <h2>9. しりとりゲーム（任意）</h2>
+      <ul>
+        <li>結果が表示された後、<b>しりとりゲーム開始</b> をクリックします。番はグループ（または並べ替えられた名前）の順に回ります。</li>
+        <li>単語を入力して <b>送信</b> をクリックします。漢字の単語には半角括弧で読み方を付けます。例：<code>車(くるま)</code></li>
+        <li>ルール：前の単語の最後の音から始めること、<b>ん / ン</b> で終わらないことです。不正な単語には ✗ が付きます。</li>
+        <li>得点：2つの場合、正しい単語で +1（ゴール10）。3つ以上の場合、不正な単語で −1（5から0へ減少）。</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============================================================ -->
+  <section class="card">
+    <div class="lang-en">
+      <h2>10. Sync, backups, and privacy</h2>
+      <ul>
+        <li>Saving, updating, or deleting a class — and starting a division — sends changes automatically. Receiving is also automatic (see section 3).</li>
+        <li>Marks and Shiritori are <b>never shared</b>; they stay on each device.</li>
+        <li>Before merging cloud data, the app saves a backup snapshot on the device. Use <b>Export Backup</b> to download your classes and results as a file for safekeeping.</li>
+        <li>Offline work is kept locally and merged at the next successful sync. If two people edit the same class, the later save wins.</li>
+      </ul>
+      <h2>11. Troubleshooting</h2>
+      <table>
+        <tr><th>What you see</th><th>What to do</th></tr>
+        <tr><td>“Cloud is not configured”</td><td>Owner: paste the Project URL and publishable key into the file (section 2, step 4), save, and re-send the file.</td></tr>
+        <tr><td>“Cloud unreachable”</td><td>Check the internet and the URL/key; owner: confirm the SQL was run in Supabase.</td></tr>
+        <tr><td>A class/result from a friend is missing</td><td>Confirm you are Connected with the same code (green status), then wait ~30 seconds or switch away from and back to the tab.</td></tr>
+        <tr><td>History filter shows nothing</td><td>That class has no saved results yet, or choose <b>All classes</b> to see everything.</td></tr>
+        <tr><td>Shiritori says invalid</td><td>Check the first sound matches the previous word’s last sound (use the reading in parentheses for kanji), and do not end with ん/ン.</td></tr>
+        <tr><td>Duplicate name refused</td><td>That name is already in the list. Remove the old one first with ×.</td></tr>
+      </table>
+    </div>
+    <div class="lang-ja">
+      <h2>10. 同期、バックアップ、プライバシー</h2>
+      <ul>
+        <li>クラスの保存・更新・削除と、グループ分けの開始は自動で送信されます。受信も自動です（3章参照）。</li>
+        <li>マークとしりとりは <b>共有されません</b>。各デバイスにのみ残ります。</li>
+        <li>クラウドデータを取り込む前に、アプリはデバイス内にバックアップを保存します。<b>バックアップを書き出す</b> でクラスと結果をファイルに保存できます。</li>
+        <li>オフラインの作業はローカルに保持され、次回の同期で統合されます。同じクラスを2人が編集した場合は、後の保存が優先されます。</li>
+      </ul>
+      <h2>11. トラブルシューティング</h2>
+      <table>
+        <tr><th>表示</th><th>対処</th></tr>
+        <tr><td>「クラウド未設定」と表示</td><td>担当者：ファイルに Project URL と publishable key を貼り付け（2章・手順4）、保存してファイルを再送してください。</td></tr>
+        <tr><td>「クラウドに接続できません」</td><td>インターネットとURL・キーを確認してください。担当者：SupabaseでSQLを実行したか確認してください。</td></tr>
+        <tr><td>友だちのクラス／結果が見えない</td><td>同じコードで接続中か（緑色の状態）確認し、約30秒待つか、タブを切り替えて戻ってください。</td></tr>
+        <tr><td>履歴の絞り込みで何も表示されない</td><td>そのクラスにはまだ結果がありません。<b>すべてのクラス</b> を選ぶと全て表示されます。</td></tr>
+        <tr><td>しりとりが不正になる</td><td>最初の音が前の単語の最後の音と合っているか確認してください（漢字は括弧の読み方を使用）。ん／ンで終わらないようにしてください。</td></tr>
+        <tr><td>名前が追加できない（重複）</td><td>その名前は既にリストにあります。先に × で削除してください。</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="lang-en">
+      <h2>Quick start</h2>
+      <p>Open the file → connect with the share code → add or load names → choose groups → <b>Start</b>. That’s all.</p>
+    </div>
+    <div class="lang-ja">
+      <h2>クイックスタート</h2>
+      <p>ファイルを開く → 共有コードで接続する → 名前を追加／読み込む → グループを選ぶ → <b>開始</b>。これだけです。</p>
+    </div>
+  </section>
+</div>
+
+<script>
+  (function () {
+    var body = document.body;
+    var enBtn = document.getElementById('langEnBtn');
+    var jaBtn = document.getElementById('langJaBtn');
+    function setLang(lang) {
+      body.dataset.manualLang = lang;
+      document.documentElement.lang = lang;
+      enBtn.classList.toggle('active', lang === 'en');
+      jaBtn.classList.toggle('active', lang === 'ja');
+      try { localStorage.setItem('gdt-manual-lang', lang); } catch (e) {}
+    }
+    enBtn.addEventListener('click', function () { setLang('en'); });
+    jaBtn.addEventListener('click', function () { setLang('ja'); });
+    document.getElementById('printBtn').addEventListener('click', function () { window.print(); });
+    var saved = null;
+    try { saved = localStorage.getItem('gdt-manual-lang'); } catch (e) {}
+    if (saved === 'ja' || saved === 'en') setLang(saved);
+    else if (navigator.language && navigator.language.toLowerCase().indexOf('ja') === 0) setLang('ja');
+  })();
+</script>
+</body>
+</html>

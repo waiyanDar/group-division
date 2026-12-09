@@ -1,0 +1,2080 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Group Division Tool</title>
+<style>
+  :root {
+    --bg: #f4f7f9;
+    --card: #ffffff;
+    --primary: #2563eb;
+    --primary-hover: #1d4ed8;
+    --accent: #059669;
+    --accent-hover: #047857;
+    --danger: #dc2626;
+    --text: #1f2937;
+    --muted: #6b7280;
+    --border: #e5e7eb;
+    --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+    --mark: #7c3aed;
+    --mark-hover: #6d28d9;
+    --goal: #d97706;
+    --success: #059669;
+    --color-green: #10b981;
+    --color-yellow: #eab308;
+    --color-orange: #f97316;
+    --color-red: #ef4444;
+    --color-purple: #8b5cf6;
+    --color-cyan: #06b6d4;
+  }
+
+  [data-theme="dark"] {
+    --bg: #0f172a;
+    --card: #1e293b;
+    --primary: #3b82f6;
+    --primary-hover: #2563eb;
+    --accent: #10b981;
+    --accent-hover: #059669;
+    --danger: #f87171;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --border: #334155;
+    --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5);
+    --mark: #a855f7;
+    --mark-hover: #7c3aed;
+    --goal: #fbbf24;
+    --success: #34d399;
+    --color-green: #34d399;
+    --color-yellow: #facc15;
+    --color-orange: #fb923c;
+    --color-red: #fb7185;
+    --color-purple: #c084fc;
+    --color-cyan: #22d3ee;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Segoe UI', Roboto, 'Noto Sans JP', 'Noto Sans CJK JP', Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    min-height: 100vh;
+    padding: 20px;
+  }
+
+  .container { max-width: 720px; margin: 0 auto; }
+
+  header { text-align: center; margin-bottom: 32px; }
+  h1 { font-size: 2rem; font-weight: 800; letter-spacing: -0.02em; color: var(--primary); margin-bottom: 8px; }
+  p.subtitle { color: var(--muted); font-size: 0.95rem; }
+
+  .lang-selector { margin-top: 12px; display: inline-flex; align-items: center; gap: 8px; }
+  .lang-selector label { font-weight: 600; font-size: 0.9rem; margin: 0; color: var(--text); }
+  .lang-selector select { padding: 6px 12px; font-size: 0.9rem; border: 1px solid var(--border); border-radius: 10px; background: var(--card); color: var(--text); outline: none; }
+  .lang-selector select:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15); }
+
+  .theme-selector { margin-top: 12px; display: inline-flex; align-items: center; gap: 8px; }
+  .theme-selector label { font-weight: 600; font-size: 0.9rem; margin: 0; color: var(--text); }
+  .theme-selector select { padding: 6px 12px; font-size: 0.9rem; border: 1px solid var(--border); border-radius: 10px; background: var(--card); color: var(--text); outline: none; }
+
+  .card { background: var(--card); border-radius: 16px; padding: 28px; box-shadow: var(--shadow); border: 1px solid var(--border); }
+  .form-group { margin-bottom: 20px; }
+  label { display: block; font-weight: 600; font-size: 0.9rem; margin-bottom: 8px; color: var(--text); }
+
+  input[type="text"], input[type="number"] {
+    width: 100%; padding: 10px 14px; font-size: 1rem; border: 1px solid var(--border);
+    border-radius: 10px; outline: none; transition: border-color 0.2s, box-shadow 0.2s;
+    color: var(--text); background: var(--card);
+  }
+  input[type="text"]::placeholder, input[type="number"]::placeholder { color: var(--muted); }
+  input[type="text"]:focus, input[type="number"]:focus {
+    border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+  }
+
+  .input-row { display: flex; gap: 10px; align-items: center; }
+  .input-row input[type="text"] { flex: 1; }
+
+  button { cursor: pointer; font-family: inherit; font-size: 0.95rem; font-weight: 600; border: none; border-radius: 10px; padding: 10px 20px; transition: all 0.2s; outline: none; }
+  button:active { transform: translateY(1px); }
+  button.primary { background: var(--primary); color: #fff; }
+  button.primary:hover { background: var(--primary-hover); }
+  button.accent { background: var(--accent); color: #fff; }
+  button.accent:hover { background: var(--accent-hover); }
+  button.mark-sm { background: var(--mark); color: #fff; padding: 6px 12px; font-size: 0.85rem; min-width: 40px; }
+  button.mark-sm:hover { background: var(--mark-hover); }
+  button.mark-sm:disabled { opacity: 0.5; cursor: not-allowed; }
+  button.reset-marks { background: var(--danger); color: #fff; }
+  button.reset-marks:hover { background: #b91c1c; }
+  button.danger { background: var(--danger); color: #fff; padding: 6px 10px; font-size: 0.85rem; }
+  button.danger:hover { background: #b91c1c; }
+  button.secondary { background: var(--border); color: var(--text); }
+  button.secondary:hover { background: #d1d5db; }
+  button:disabled { opacity: 0.6; cursor: not-allowed; }
+
+  .radios { display: flex; gap: 16px; margin-top: 6px; }
+  .radio-item { display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 500; font-size: 0.95rem; }
+  .radio-item input { cursor: pointer; }
+  .hidden { display: none !important; }
+
+  .names-list { max-height: 220px; overflow-y: auto; border: 1px solid var(--border); border-radius: 10px; padding: 12px; background: var(--card); margin-bottom: 16px; }
+  .name-chip { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: var(--card); border: 1px solid var(--border); border-radius: 8px; margin-bottom: 8px; font-size: 0.95rem; animation: slideIn 0.25s ease; color: var(--text); }
+  @keyframes slideIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
+  .empty-list { color: var(--muted); font-size: 0.9rem; padding: 14px; text-align: center; }
+
+  .results { margin-top: 24px; animation: fadeIn 0.4s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+  .results h2 { margin-bottom: 16px; font-size: 1.25rem; display: flex; align-items: center; gap: 10px; color: var(--text); }
+
+  .groups-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; }
+  .group-card { border: 2px dashed var(--border); border-radius: 12px; padding: 14px; background: var(--card); position: relative; min-height: 120px; display: flex; flex-direction: column; transition: border-color 0.2s; }
+  .group-card.grouped { border-style: solid; }
+  .group-header { font-weight: 700; font-size: 1rem; margin-bottom: 10px; color: var(--primary); display: flex; justify-content: space-between; align-items: center; }
+  .member-list { list-style: none; flex: 1; }
+  .member-list li { padding: 6px 0; font-size: 0.95rem; border-bottom: 1px solid var(--border); color: var(--text); }
+  .member-list li:last-child { border-bottom: none; }
+  .count-badge { font-size: 0.8rem; padding: 2px 8px; border-radius: 12px; background: var(--border); color: var(--muted); }
+
+  .sorted-list { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+  .sorted-list li { padding: 10px 14px; background: var(--card); border: 1px solid var(--border); border-radius: 10px; text-align: center; font-size: 0.95rem; font-weight: 600; color: var(--text); }
+
+  /* Mark System */
+  .mark-system { margin-top: 24px; animation: fadeIn 0.4s ease; }
+  .mark-system h3 { margin-bottom: 14px; font-size: 1.15rem; display: flex; align-items: center; gap: 8px; color: var(--text); }
+
+  .mark-setup { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 18px; flex-wrap: wrap; }
+  .mark-setup > div { display: flex; flex-direction: column; gap: 6px; }
+  .mark-setup label { font-size: 0.85rem; margin: 0; color: var(--text); }
+  .mark-setup input[type="number"] { width: 110px; padding: 8px 12px; color: var(--text); }
+
+  .mark-box { border: 1px solid var(--border); border-radius: 12px; background: var(--card); padding: 0; max-height: 340px; overflow-y: auto; margin-bottom: 16px; }
+  .mark-list { padding: 0; margin: 0; list-style: none; }
+  .mark-row { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; border-bottom: 1px solid var(--border); gap: 12px; background: var(--card); }
+  .mark-row:last-child { border-bottom: none; }
+  .mark-row.highlight { background: #fef3c7; border-color: var(--goal); }
+  .mark-label { font-weight: 700; font-size: 1rem; flex: 1; min-width: 130px; color: var(--text); }
+  .mark-controls { display: flex; align-items: center; gap: 8px; }
+
+  .mark-value { font-variant-numeric: tabular-nums; font-weight: 800; font-size: 1.3rem; min-width: 55px; text-align: center; padding: 6px 10px; background: var(--card); border: 2px solid var(--mark); border-radius: 8px; color: var(--mark); }
+  input.mark-value-input { width: 60px; padding: 6px 8px; font-size: 1.1rem; font-weight: 800; font-variant-numeric: tabular-nums; text-align: center; border: 2px solid var(--mark); border-radius: 8px; background: var(--card); color: var(--mark); }
+  input.mark-value-input:focus { border-color: var(--mark-hover); outline: none; box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.15); }
+  .mark-goal-reached { color: var(--success); font-weight: 800; font-size: 0.85rem; margin-left: 8px; white-space: nowrap; }
+
+  .empty-marks { padding: 24px; text-align: center; color: var(--muted); }
+
+  .reset-marks-bar { margin-top: 10px; text-align: center; }
+
+  /* Goal reached table */
+  .goal-table { border: 1px solid var(--border); border-radius: 12px; background: var(--card); margin-bottom: 16px; }
+  .goal-table h4 { padding: 10px 14px; margin: 0; border-bottom: 1px solid var(--border); font-size: 0.95rem; color: var(--muted); display: flex; justify-content: space-between; align-items: center; color: var(--text); }
+  .goal-table-body { padding: 0; max-height: 180px; overflow-y: auto; }
+  .goal-row { display: flex; padding: 8px 14px; border-bottom: 1px solid var(--border); font-size: 0.88rem; gap: 10px; align-items: center; color: var(--text); }
+  .goal-row:last-child { border-bottom: none; }
+  .goal-who { font-weight: 600; min-width: 120px; }
+  .goal-time { color: var(--muted); min-width: 110px; text-align: center; }
+
+  /* History */
+  .mark-history { border: 1px solid var(--border); border-radius: 12px; background: var(--card); }
+  .mark-history h4 { padding: 10px 14px; margin: 0; border-bottom: 1px solid var(--border); font-size: 0.95rem; color: var(--muted); display: flex; justify-content: space-between; align-items: center; color: var(--text); }
+
+  .history-list { padding: 0; max-height: 260px; overflow-y: auto; }
+  .history-entry { padding: 8px 14px; border-bottom: 1px solid var(--border); font-size: 0.88rem; line-height: 1.5; color: var(--text); }
+  .history-entry:last-child { border-bottom: none; }
+  .history-entry.empty { justify-content:center; color:var(--muted); font-size:0.85rem; }
+
+  .history-line { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 0.9rem; }
+  .history-time { color: var(--muted); font-size: 0.8rem; margin-left: auto; }
+
+  /* Goal reached announcement */
+  .goal-announce { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(0.8); background: linear-gradient(135deg, #fbbf24, #f59e0b); color: #fff; padding: 40px 48px; border-radius: 28px; box-shadow: 0 20px 40px -10px rgba(0,0,0,0.3); text-align: center; z-index: 2000; opacity: 0; pointer-events: none; transition: all 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275); font-weight: 800; font-size: 1.6rem; border: 4px solid #fff; }
+  .goal-announce.show { transform: translate(-50%, -50%) scale(1); opacity: 1; pointer-events: auto; }
+  .goal-announce .announce-name { display: block; margin-top: 10px; font-size: 1.9rem; margin-bottom: 18px; }
+
+  /* Shiritori Game */
+  .shiritori-system { margin-top: 24px; animation: fadeIn 0.4s ease; }
+  .shiritori-system h3 { margin-bottom: 14px; font-size: 1.15rem; display: flex; align-items: center; gap: 8px; color: var(--text); }
+
+  .shiritori-setup { display: flex; gap: 12px; align-items: center; margin-bottom: 18px; flex-wrap: wrap; }
+  .shiritori-turn-badge { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 20px; font-weight: 700; font-size: 0.95rem; color: #fff; }
+
+  .shiritori-input-row { display: flex; gap: 8px; margin-bottom: 16px; align-items: end; }
+  .shiritori-input-row input[type="text"] { flex: 1; color: var(--text); }
+
+  .shiritori-list { border: 1px solid var(--border); border-radius: 12px; background: var(--card); padding: 0; max-height: 260px; overflow-y: auto; margin-bottom: 16px; }
+  .shiritori-entry { display: flex; align-items: center; padding: 10px 14px; border-bottom: 1px solid var(--border); gap: 10px; font-size: 0.9rem; color: var(--text); }
+  .shiritori-entry:last-child { border-bottom: none; }
+  .shiritori-entry .player-color-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+  .shiritori-entry .player-label { font-weight: 600; min-width: 110px; color: var(--text); }
+  .shiritori-entry .word-text { flex: 1; font-weight: 700; color: var(--text); }
+  .shiritori-entry .invalid-mark { color: var(--danger); font-weight: 800; font-size: 0.85rem; }
+
+  .shiritori-empty { padding: 24px; text-align: center; color: var(--muted); }
+
+  /* Remark Section */
+  .remark-section { margin-top: 20px; animation: fadeIn 0.4s ease; }
+  .remark-section h2 { font-size: 1.15rem; margin-bottom: 12px; color: var(--text); }
+
+  /* Saved Classes / Results */
+  #savedClassesSelect { width: 100%; padding: 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--card); color: var(--text); font-size: 1rem; }
+
+  .saved-result-item { padding: 12px 16px; border-bottom: 1px solid var(--border); background: var(--card); border-radius: 8px; margin-bottom: 8px; cursor: pointer; transition: all 0.2s; }
+  .saved-result-item:last-child { border-bottom: none; }
+  .saved-result-item:hover { background: var(--border); background-color: var(--border); }
+  .saved-result-item:hover .saved-result-header, .saved-result-item:hover .saved-result-content, .saved-result-item:hover .saved-result-remark { color: var(--text); }
+  .saved-result-header { font-weight: 600; font-size: 0.95rem; margin-bottom: 4px; color: var(--text); }
+  .saved-result-content { font-size: 0.9rem; color: var(--text); margin-bottom: 4px; }
+  .saved-result-remark { font-size: 0.85rem; color: var(--primary); font-style: italic; margin-bottom: 6px; }
+  .saved-result-actions { display: flex; gap: 6px; }
+
+  button.secondary { background: var(--border); color: var(--text); border: 1px solid var(--border); }
+  button.secondary:hover { background: var(--border); color: var(--text); }
+  
+  .saved-result-actions button:first-child:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+  @keyframes confetti { 0% { transform: translateY(0) rotate(0deg); opacity: 1; } 100% { transform: translateY(120vh) rotate(720deg); opacity: 0; } }
+  .confetti { position: fixed; top: 0; left: 0; width: 100%; height: 100%; overflow: hidden; pointer-events: none; z-index: 2100; display: none; }
+  .confetti-piece { position: absolute; width: 10px; height: 10px; background: #fff; animation: confetti 1.5s linear forwards; }
+
+  .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(100px); background: var(--primary); color: #fff; padding: 10px 18px; border-radius: 30px; font-size: 0.9rem; opacity: 0; transition: all 0.3s ease; pointer-events: none; z-index: 1000; }
+  .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+  
+  [data-theme="dark"] .toast { background: #3b82f6; color: #fff !important; }
+  [data-theme="light"] .toast { background: #2563eb; color: #fff !important; }
+
+  /* UX polish */
+  .header-controls { display:flex; gap:8px 20px; justify-content:center; flex-wrap:wrap; margin-top:12px; }
+  .header-controls .lang-selector, .header-controls .theme-selector { margin-top:0; }
+  .section-head { display:flex; align-items:center; gap:8px; margin-bottom:8px; }
+  .section-head label { margin-bottom:0; }
+  .step-badge { display:inline-flex; align-items:center; justify-content:center; width:22px; height:22px; border-radius:50%; background:var(--primary); color:#fff; font-size:0.78rem; font-weight:700; flex-shrink:0; }
+  .class-chip { margin:0 6px 6px 0; padding:5px 11px; font-size:0.82rem; border-radius:999px; }
+  .radio-item { border:1px solid var(--border); border-radius:12px; padding:12px 14px; flex:1; min-width:170px; background:var(--card); }
+  .radio-item:has(input:checked) { border-color:var(--primary); box-shadow:0 0 0 3px rgba(37,99,235,0.15); font-weight:700; }
+  #pasteNamesInput { width:100%; padding:10px 14px; font-size:0.95rem; border:1px solid var(--border); border-radius:10px; outline:none; resize:vertical; color:var(--text); background:var(--card); font-family:inherit; }
+  #pasteNamesInput:focus { border-color:var(--primary); box-shadow:0 0 0 3px rgba(37,99,235,0.15); }
+  button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-visible { outline:2px solid var(--primary); outline-offset:2px; }
+
+  @media (max-width: 480px) { body { padding: 12px; } .card { padding: 20px; } h1 { font-size: 1.5rem; } .radios { flex-direction: column; gap: 10px; } .mark-setup { flex-direction: column; align-items: stretch; } .mark-setup input[type="number"] { width: 100%; } .mark-row { flex-direction: column; align-items: stretch; gap: 12px; } .mark-row .mark-label { text-align: center; } .mark-controls { justify-content: center; width: 100%; } .shiritori-input-row { flex-direction: column; align-items: stretch; } .shiritori-input-row input[type="text"] { width: 100%; } }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <h1 data-i18n="title">Group Division</h1>
+    <p class="subtitle" data-i18n="subtitle">Add names, pick a mode, and randomly divide or sort them.</p>
+    <div class="header-controls">
+      <div class="lang-selector">
+        <label for="langSelect" data-i18n="langLabel">Language / 言語:</label>
+        <select id="langSelect">
+          <option value="en" data-i18n="langEn">English</option>
+          <option value="ja" data-i18n="langJa">日本語</option>
+        </select>
+      </div>
+      <div class="theme-selector">
+        <label for="themeSelect" data-i18n="themeLabel">Theme:</label>
+        <select id="themeSelect">
+          <option value="light" data-i18n="themeLight">Light</option>
+          <option value="dark" data-i18n="themeDark">Dark</option>
+        </select>
+      </div>
+    </div>
+  </header>
+
+  <div class="card">
+    <div class="form-group" style="border:1px solid var(--border); border-radius:12px; padding:14px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+        <label data-i18n="shareTitle" style="margin-bottom:0;">Shared Classes (Cloud)</label>
+        <button type="button" class="secondary" id="toggleShareBtn" style="padding:4px 12px; font-size:0.85rem;" aria-expanded="true">Hide</button>
+      </div>
+      <div id="shareStatus" style="font-size:0.85rem; color:var(--muted); margin-top:6px;">Not connected.</div>
+      <div id="shareSectionBody">
+        <input type="text" id="shareCodeInput" data-i18n="shareCodePlaceholder" placeholder="Enter share code" maxlength="40" style="width:100%; padding:10px 14px; font-size:1rem; border:1px solid var(--border); border-radius:10px; outline:none; color:var(--text); background:var(--card); margin-top:10px; text-transform:uppercase;">
+        <div style="display:flex; gap:8px; margin-top:8px; flex-wrap:wrap;">
+          <button type="button" class="accent" id="connectShareBtn" data-i18n="connectShare" style="flex:1;">Connect</button>
+          <button type="button" class="secondary" id="generateShareBtn" data-i18n="generateShare" style="flex:1;">Create New Code</button>
+          <button type="button" class="secondary" id="disconnectShareBtn" data-i18n="disconnectShare" style="flex:1;">Disconnect</button>
+          <button type="button" class="secondary" id="exportBackupBtn" data-i18n="exportBackup" style="flex:1;">Export Backup</button>
+        </div>
+        <p style="font-size:0.8rem; color:var(--muted); margin-top:6px;" data-i18n="shareHint">Connecting merges this device's classes and result history with the group. A backup of this device's data is saved first, and marks/Shiritori are never shared.</p>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <div class="section-head"><span class="step-badge">1</span><label for="nameInput" data-i18n="addNameLabel">Add a name</label></div>
+      <div class="input-row">
+        <input type="text" id="nameInput" data-i18n="namePlaceholder" placeholder="e.g. Alice" maxlength="50">
+        <button type="button" class="primary" id="addBtn" data-i18n="addBtn">Add</button>
+      </div>
+      <p style="font-size:0.8rem; color:var(--muted); margin-top:6px;" data-i18n="enterHint">Press <b>Enter</b> to add a name</p>
+      <div style="margin-top:8px;">
+        <button type="button" class="secondary" id="togglePasteBtn" data-i18n="pasteNamesBtn" aria-expanded="false" style="padding:6px 12px; font-size:0.85rem;">Paste a list</button>
+      </div>
+      <div id="pasteNamesArea" class="hidden" style="margin-top:8px;">
+        <textarea id="pasteNamesInput" rows="4" data-i18n="pastePlaceholder" placeholder="Paste names, one per line or separated by commas"></textarea>
+        <button type="button" class="primary" id="addAllNamesBtn" data-i18n="addAllNames" style="width:100%; margin-top:8px;">Add all</button>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+        <label data-i18n="namesListLabel" style="margin-bottom:0;">Names list</label>
+        <span style="display:flex; gap:8px; align-items:center;">
+          <span id="namesCount" class="count-badge" style="display:none;"></span>
+          <button type="button" class="danger" id="clearNamesBtn" data-i18n="clearAllNames" style="display:none; padding:4px 10px; font-size:0.82rem;">Clear all</button>
+        </span>
+      </div>
+      <div id="namesContainer" class="names-list">
+        <div class="empty-list" id="emptyList" data-i18n="emptyList">No names added yet.</div>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <div class="section-head"><span class="step-badge">2</span><label data-i18n="classNameLabel" style="margin-bottom:0;">Class Name</label></div>
+      <div class="input-row">
+        <input type="text" id="classNameInput" placeholder="e.g. Class A" maxlength="30">
+      </div>
+      <div style="display:flex; gap:8px; margin-top:8px; flex-wrap:wrap;">
+        <button type="button" class="accent" id="saveClassBtn" data-i18n="saveNames" style="flex:1;">Save Names</button>
+        <button type="button" class="accent" id="updateClassBtn" data-i18n="updateNames" style="flex:1;">Update Class</button>
+        <button type="button" class="secondary" id="loadClassBtn" data-i18n="loadNames" style="flex:1;">Load Names</button>
+        <button type="button" class="danger" id="deleteClassBtn" data-i18n="deleteClass" style="flex:1;">Delete Class</button>
+      </div>
+      <div style="margin-top:8px;">
+        <label data-i18n="selectClass" style="font-size:0.85rem; color:var(--muted); display:block; margin-bottom:4px;">Select class:</label>
+        <select id="savedClassesSelect" style="width:100%; padding:8px; border:1px solid var(--border); border-radius:8px; background:var(--card); color:var(--text);"></select>
+      </div>
+      <div id="savedClassesList" style="margin-top:8px; font-size:0.85rem; color:var(--muted);"></div>
+    </div>
+
+    <div class="form-group">
+      <div class="section-head"><span class="step-badge">3</span><label data-i18n="chooseModeLabel" style="margin-bottom:0;">Choose operation</label></div>
+      <div class="radios">
+        <label class="radio-item"><input type="radio" name="mode" value="group" checked><span data-i18n="modeGroup">Group into N groups</span></label>
+        <label class="radio-item"><input type="radio" name="mode" value="sort"><span data-i18n="modeSort">Randomly sort / shuffle</span></label>
+      </div>
+    </div>
+
+    <div class="form-group" id="numGroupsField">
+      <label data-i18n="numGroupsLabel">Number of groups</label>
+      <input type="number" id="numGroups" min="1" value="2">
+      <p id="numGroupsHint" style="font-size:0.8rem; color:var(--muted); margin-top:6px;"></p>
+    </div>
+
+    <div class="remark-section hidden" id="remarkSection">
+      <label data-i18n="remarkTitle">Remark / Note</label>
+      <div class="input-row" style="margin-top:6px;">
+        <input type="text" id="remarkInput" data-i18n="remarkPlaceholder" placeholder="e.g. Math class team assignment" maxlength="100">
+      </div>
+    </div>
+
+    <div style="text-align:center; margin-top:4px;">
+      <button type="button" class="accent" id="startBtn" data-i18n="startBtn" style="width:100%; max-width:440px; padding:14px 32px; font-size:1.05rem; border-radius:12px;">Start</button>
+    </div>
+  </div>
+
+  <div class="results hidden" id="results">
+    <div class="card">
+      <h2 id="resultsTitle" data-i18n="resultsTitle">Results</h2>
+      <div id="resultsContainer"></div>
+
+      <div class="mark-system hidden" id="markSystem">
+        <h3 data-i18n="markTitle">Mark System</h3>
+        <div class="mark-setup">
+          <div>
+            <label for="startMark" data-i18n="startMarkLabel">Starting mark</label>
+            <input type="number" id="startMark" min="0" value="0">
+          </div>
+          <div id="goalField" class="hidden">
+            <label for="goalMark" data-i18n="goalMarkLabel">Goal mark</label>
+            <input type="number" id="goalMark" min="1" value="10">
+          </div>
+          <div style="flex:1; display:flex; align-items:flex-end; gap:10px;">
+            <button type="button" class="accent" id="initMarksBtn" data-i18n="initMarks">Initialize Marks</button>
+          </div>
+        </div>
+        <div class="mark-box">
+          <ul class="mark-list" id="markList"></ul>
+          <div class="empty-marks" id="emptyMarks" data-i18n="emptyMarks">Initialize marks to start tracking.</div>
+        </div>
+        <div class="reset-marks-bar hidden" id="resetMarksBar">
+          <button type="button" class="reset-marks" id="resetMarksBtn" data-i18n="resetMarksBtn">Reset Marks</button>
+        </div>
+        <div class="goal-table hidden" id="goalTable">
+          <h4 data-i18n="goalTableTitle">Reached Goal</h4>
+          <div class="goal-table-body" id="goalTableBody"></div>
+        </div>
+        <div class="mark-history">
+          <h4 data-i18n="historyTitle">Mark History</h4>
+          <div id="historyList" class="history-list">
+            <div class="history-entry empty" data-i18n="historyEmpty">No changes yet.</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top:18px; text-align:center;">
+        <button type="button" class="secondary" id="resetBtn" data-i18n="resetBtn">Reset & Start Over</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="shiritori-system hidden" id="shiritoriSystem">
+    <div class="card">
+      <h3 data-i18n="shiritoriTitle">Shiritori Game</h3>
+      <div style="text-align:center; margin-bottom:16px;">
+        <button type="button" class="accent" id="startShiritoriBtn" data-i18n="startShiritori" style="padding:10px 24px; font-size:1rem;">Start Shiritori Game</button>
+        <button type="button" class="secondary" id="resetShiritoriBtn" data-i18n="resetShiritori" style="padding:10px 24px; font-size:1rem; margin-left:8px;">Reset Shiritori</button>
+      </div>
+      <div class="shiritori-game hidden" id="shiritoriGame">
+        <div class="shiritori-setup">
+          <span data-i18n="currentTurn">Current Turn:</span>
+          <span id="shiritoriTurnBadge" class="shiritori-turn-badge">--</span>
+        </div>
+        <div class="shiritori-input-row">
+          <input type="text" id="shiritoriInput" data-i18n="shiritoriPlaceholder" placeholder="Enter word (e.g. 車(くるま))" maxlength="50">
+          <button type="button" class="primary" id="shiritoriSubmitBtn" data-i18n="shiritoriSubmit">Submit</button>
+        </div>
+        <div class="shiritori-list">
+          <ul class="shiritori-entry-list" id="shiritoriEntryList"></ul>
+          <div class="shiritori-empty" id="shiritoriEmpty" data-i18n="shiritoriEmpty">No words yet.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="card" style="margin-top:20px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+        <h2 data-i18n="savedResultsTitle" style="margin-bottom:0; font-size:1.15rem; color:var(--text);">Saved Results History</h2>
+        <button type="button" class="secondary" id="toggleSavedResultsBtn" style="padding:4px 12px; font-size:0.85rem;" aria-expanded="true">Hide History</button>
+      </div>
+      <div id="resultClassFilterRow" style="margin-bottom:8px;">
+        <label data-i18n="filterByClass" style="font-size:0.85rem; color:var(--muted); display:block; margin-bottom:4px;">Filter by class:</label>
+        <select id="resultClassFilter" style="width:100%; padding:8px; border:1px solid var(--border); border-radius:8px; background:var(--card); color:var(--text);"></select>
+      </div>
+      <div id="savedResultsList" style="font-size:0.85rem; color:var(--muted);"></div>
+    </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<div class="goal-announce hidden" id="goalAnnounce">
+  <span data-i18n="goalReached">🎉 Goal Reached! 🎉</span>
+  <span class="announce-name" id="announceName"></span>
+</div>
+<div class="confetti" id="confetti"></div>
+
+<script>
+const translations = {
+  en: {
+    title: 'Group Division', subtitle: 'Add names, pick a mode, and randomly divide or sort them.',
+    langLabel: 'Language / 言語:', langEn: 'English', langJa: '日本語',
+    addNameLabel: 'Add a name', namePlaceholder: 'e.g. Alice', addBtn: 'Add',
+    enterHint: 'Press <b>Enter</b> to add a name', namesListLabel: 'Names list', emptyList: 'No names added yet.',
+    pasteNamesBtn: 'Paste a list', pastePlaceholder: 'Paste names, one per line or separated by commas', addAllNames: 'Add all',
+    namesAdded: (added, skipped) => `Added ${added} name${added !== 1 ? 's' : ''}${skipped ? ` (${skipped} duplicate${skipped !== 1 ? 's' : ''} skipped)` : ''}.`,
+    noNamesToAdd: 'No names to add.', clearAllNames: 'Clear all', tapAgainToClear: 'Tap again to confirm', removeName: 'Remove',
+    groupsHint: (total, groups, per) => `${total} ${total !== 1 ? 'people' : 'person'} → ${groups} ${groups !== 1 ? 'groups' : 'group'} · about ${per} per group`,
+    classNameLabel: 'Class Name', saveNames: 'Save Names', updateNames: 'Update Class', loadNames: 'Load Names', deleteClass: 'Delete Class',
+    savedClasses: 'Saved Classes', noSavedClasses: 'No saved classes yet.', classSaved: 'Class saved.', classUpdated: 'Class updated.',
+    classLoaded: 'Class loaded.', classDeleted: 'Class deleted.', classExists: 'Class already exists.',
+    classNotFound: 'Class not found.', selectClass: 'Select class:',
+    savedResultsTitle: 'Saved Results History', noSavedResults: 'No saved results yet.',
+    filterByClass: 'Filter by class:', allClasses: 'All classes', noClassFilter: 'No class', noResultsForClass: 'No saved results for this class.',
+    showSavedResults: 'Show History', hideSavedResults: 'Hide History',
+    shareTitle: 'Shared Classes (Cloud)', shareCodePlaceholder: 'Enter share code (e.g. KETTLE-XXXX-XXXX)',
+    connectShare: 'Connect', generateShare: 'Create New Code', disconnectShare: 'Disconnect', exportBackup: 'Export Backup',
+    shareHint: "Connecting merges this device's classes and result history with the group. A backup of this device's data is saved first, and marks/Shiritori are never shared. While connected, this page automatically checks for group updates every 30 seconds and whenever you return to the tab.",
+    shareStatusDisconnected: 'Not connected — data is stored only on this device.',
+    shareStatusNotConfigured: 'Cloud is not configured in this file yet — data stays on this device.',
+    cloudConnected: (code) => `Connected — sharing with code ${code}`,
+    cloudSyncing: 'Syncing…',
+    cloudOffline: 'Cloud unreachable — working locally; changes will merge on the next successful sync.',
+    cloudFailed: 'Cloud sync failed. Your local data is unchanged.',
+    cloudSynced: 'Synced with shared data.', cloudUpdated: 'Shared data updated.',
+    invalidShareCode: 'Enter a valid share code (at least 8 characters).',
+    showShareSection: 'Show', hideShareSection: 'Hide',
+    disconnectedToast: 'Disconnected. Data remains on this device.', backupExported: 'Backup downloaded.',
+    viewResults: 'View Results', deleteResult: 'Delete', resultDeleted: 'Result deleted.',
+    resultSaved: 'Result saved.', resultLoaded: 'Result loaded.',
+    remarkLabel: 'Remark / Note', remarkPlaceholder: 'e.g. Math class team assignment',
+    remarkTitle: 'Remark / Note',
+    chooseModeLabel: 'Choose operation', modeGroup: 'Group into N groups', modeSort: 'Randomly sort / shuffle',
+    numGroupsLabel: 'Number of groups', startBtn: 'Start', resultsTitle: 'Results', resetBtn: 'Reset & Start Over',
+    toastDuplicate: (name) => `"${name}" is already added.`, toastEmpty: 'Please add at least one name.',
+    groupLabel: (n) => `Group ${n}`, memberCount: (n) => `${n} member${n !== 1 ? 's' : ''}`,
+    resultsGroups: 'Random Groups', resultsSort: 'Random Sort',
+    sortItem: (i, name) => `${i}. ${name}`,
+    markTitle: 'Mark System', startMarkLabel: 'Starting mark', goalMarkLabel: 'Goal mark',
+    initMarks: 'Initialize Marks', emptyMarks: 'Initialize marks to start tracking.',
+    historyTitle: 'Mark History', historyEmpty: 'No changes yet.',
+    goalTableTitle: 'Reached Goal',
+    goalReached: '🎉 Goal Reached! 🎉', goalReachedSuffix: (name) => `${name} had reached the goal!`,
+    promptGoal: 'Starting mark is 0. Please enter a goal mark:',
+    markSaved: 'Mark state saved.', resetMarksBtn: 'Reset Marks',
+    currentMarkLabel: 'Current mark', goalLabel: 'Goal',
+    currentMarkText: 'Current mark:',
+    shiritoriTitle: 'Shiritori Game', startShiritori: 'Start Shiritori Game', resetShiritori: 'Reset Shiritori',
+    shiritoriPlaceholder: 'Enter word (e.g. 車(くるま))', shiritoriSubmit: 'Submit',
+    shiritoriEmpty: 'No words yet.', shiritoriInvalid: 'Invalid! Word must not end with ん/ン.',
+    shiritoriChainInvalid: 'Invalid! Word must start with previous last letter.',
+    currentTurn: 'Current Turn:',
+    nounConfirm: 'I confirm this is a noun',
+  },
+  ja: {
+    title: 'グループ分け', subtitle: '名前を入力し、モードを選択してランダムに分けたり並べ替えたりします。',
+    langLabel: 'Language / 言語:', langEn: 'English', langJa: '日本語',
+    addNameLabel: '名前を追加', namePlaceholder: '例: アリス', addBtn: '追加',
+    enterHint: '<b>Enter</b> キーで追加', namesListLabel: '名前リスト', emptyList: '名前がまだ追加されていません。',
+    pasteNamesBtn: 'リストを貼り付け', pastePlaceholder: '名前を貼り付け（1行に1つ、カンマ区切りでも可）', addAllNames: 'すべて追加',
+    namesAdded: (added, skipped) => `${added}件追加しました${skipped ? `（重複${skipped}件をスキップ）` : ''}。`,
+    noNamesToAdd: '追加する名前がありません。', clearAllNames: 'すべて消去', tapAgainToClear: 'もう一度タップで確定', removeName: '削除',
+    groupsHint: (total, groups, per) => `${total}人 → ${groups}グループ · 1グループあたり約${per}人`,
+    classNameLabel: 'クラス名', saveNames: '名前を保存', updateNames: 'クラスを更新', loadNames: '名前を読み込み', deleteClass: 'クラスを削除',
+    savedClasses: '保存済みクラス', noSavedClasses: '保存済みクラスはありません。', classSaved: 'クラスを保存しました。', classUpdated: 'クラスを更新しました。',
+    classLoaded: 'クラスを読み込みました。', classDeleted: 'クラスを削除しました。', classExists: 'クラスは既に存在します。',
+    classNotFound: 'クラスが見つかりません。', selectClass: 'クラスを選択:',
+    savedResultsTitle: '保存済み結果履歴', noSavedResults: '保存済み結果はありません。',
+    filterByClass: 'クラスで絞り込み:', allClasses: 'すべてのクラス', noClassFilter: 'クラスなし', noResultsForClass: 'このクラスの保存済み結果はありません。',
+    showSavedResults: '履歴を表示', hideSavedResults: '履歴を非表示',
+    shareTitle: '共有クラス（クラウド）', shareCodePlaceholder: '共有コードを入力 (例: KETTLE-XXXX-XXXX)',
+    connectShare: '接続', generateShare: '新しいコードを作成', disconnectShare: '切断', exportBackup: 'バックアップを書き出す',
+    shareHint: '接続すると、このデバイスのクラスと結果履歴がグループと統合されます。先にバックアップが保存され、マークとしりとりは共有されません。接続中は、このページが30秒ごと、およびタブに戻ったときに自動で更新を確認します。',
+    shareStatusDisconnected: '未接続 — データはこのデバイスにのみ保存されています。',
+    shareStatusNotConfigured: 'このファイルではクラウドが未設定です — データはこのデバイスに残ります。',
+    cloudConnected: (code) => `接続中 — コード ${code} で共有しています`,
+    cloudSyncing: '同期中…',
+    cloudOffline: 'クラウドに接続できません — ローカルで作業中です。次回の同期で統合されます。',
+    cloudFailed: 'クラウド同期に失敗しました。ローカルデータは変更されていません。',
+    cloudSynced: '共有データと同期しました。', cloudUpdated: '共有データが更新されました。',
+    invalidShareCode: '有効な共有コードを入力してください（8文字以上）。',
+    showShareSection: '表示', hideShareSection: '非表示',
+    disconnectedToast: '切断しました。データはこのデバイスに残ります。', backupExported: 'バックアップをダウンロードしました。',
+    viewResults: '結果を見る', deleteResult: '削除', resultDeleted: '結果を削除しました。',
+    resultSaved: '結果を保存しました。', resultLoaded: '結果を読み込みました。',
+    remarkLabel: '備考 / メモ', remarkPlaceholder: '例: 数学のチーム分け',
+    remarkTitle: '備考 / メモ',
+    chooseModeLabel: '操作を選択', modeGroup: 'グループに分ける (Nグループ)', modeSort: 'ランダムに並べ替える',
+    numGroupsLabel: 'グループ数', startBtn: '開始', resultsTitle: '結果', resetBtn: 'リセットしてやり直す',
+    toastDuplicate: (name) => `"${name}" は既に追加されています。`, toastEmpty: '名前を少なくとも1つ追加してください。',
+    groupLabel: (n) => `グループ ${n}`, memberCount: (n) => `メンバー ${n}名`,
+    resultsGroups: 'ランダムグループ', resultsSort: 'ランダムソート',
+    sortItem: (i, name) => `${i}. ${name}`,
+    markTitle: 'マークシステム', startMarkLabel: '開始マーク', goalMarkLabel: 'ゴールマーク',
+    initMarks: 'マーク初期化', emptyMarks: 'マークを初期化して追跡を開始してください。',
+    historyTitle: 'マーク履歴', historyEmpty: '変更履歴はまだありません。',
+    goalTableTitle: 'ゴール到達',
+    goalReached: '🎉 ゴールに到達！ 🎉', goalReachedSuffix: (name) => `${name} がゴールに到達しました！`,
+    promptGoal: '開始マークは0です。ゴールマークを入力してください：',
+    markSaved: 'マーク状態を保存しました。', resetMarksBtn: 'マークリセット',
+    currentMarkLabel: '現在のマーク', goalLabel: 'ゴール',
+    currentMarkText: '現在のマーク:',
+    shiritoriTitle: 'しりとりゲーム', startShiritori: 'しりとりゲーム開始', resetShiritori: 'しりとりリセット',
+    shiritoriPlaceholder: '単語を入力 (例: 車(くるま))', shiritoriSubmit: '送信',
+    shiritoriEmpty: '単語はまだありません。', shiritoriInvalid: '無効！「ん」で終わる単語は不可です。',
+    shiritoriChainInvalid: '無効！前の単語の最後の文字から始めてください。',
+    currentTurn: '現在の番:',
+    nounConfirm: '名詞であることを確認',
+  }
+};
+
+let currentLang = 'en';
+let currentTheme = 'light';
+let names = [];
+let marks = [];
+let reachedGoals = [];
+let startMark = 0, goalMark = 0, decreasingMode = false;
+let savedGroups = null;
+let savedSort = null;
+let shiritoriActive = false;
+let shiritoriWords = [];
+let shiritoriCurrentIndex = 0;
+let shiritoriLastChar = '';
+let shiritoriLabels = [];
+let savedNameClasses = {};
+let savedResults = [];
+let savedResultsVisible = true;
+let shareSectionVisible = true;
+let resultClassFilterValue = '';
+let resultFilterOptionsSignature = null;
+let currentResultId = null;
+let shareCode = '';
+let cloudSyncState = 'disconnected';
+let classUpdatedAt = {};
+let deletedClasses = {};
+let resultUpdatedAt = {};
+let deletedResults = {};
+let lastCloudSyncAt = null;
+let cloudPollTimer = null;
+let D = {};
+
+// OWNER SETUP (one time, ~5 minutes): create a free project at supabase.com,
+// run the SQL given by the developer in its SQL Editor, then paste the
+// Project URL and anon (publishable) key below. Never put a secret/service-role key here.
+const CLOUD_CONFIG = Object.assign({
+  supabaseUrl: 'https://xyjptjdegbwgfjaahbbu.supabase.co',
+  supabaseAnonKey: 'sb_publishable_FQ5hrJM8WKtqJCwS-Ec7JQ_5y8SKe0L',
+}, window.GDT_CLOUD_CONFIG || {});
+
+const PLAYER_COLORS = ['#10b981', '#eab308', '#f97316', '#ef4444', '#8b5cf6', '#06b6d4', '#84cc16', '#f59e0b'];
+function colorForIndex(i) { return PLAYER_COLORS[i % PLAYER_COLORS.length]; }
+
+function t(key, ...args) {
+  const entry = translations[currentLang][key];
+  return typeof entry === 'function' ? entry(...args) : entry;
+}
+
+function applyTranslations() {
+  if (!translations[currentLang]) currentLang = 'en';
+  if (D.langSelect) D.langSelect.value = currentLang;
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const val = t(el.dataset.i18n);
+    if (val === undefined) return;
+    if (el.tagName === 'OPTION') el.textContent = val;
+    else if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') el.placeholder = val;
+    else el.innerHTML = val;
+  });
+}
+
+function setLang(lang) {
+  currentLang = translations[lang] ? lang : 'en';
+  applyTranslations();
+  saveState();
+  renderUI();
+}
+
+function setTheme(theme) {
+  currentTheme = theme;
+  D.themeSelect.value = theme;
+  document.documentElement.setAttribute('data-theme', theme);
+  saveState();
+  renderUI();
+}
+
+function saveState() {
+  const mode = document.querySelector('input[name="mode"]:checked')?.value || 'group';
+  const ng = D.numGroupsInput.value;
+  try { localStorage.setItem('gdt', JSON.stringify({names, marks, reachedGoals, startMark, goalMark, decreasingMode, mode, numGroups: ng, savedGroups, savedSort, currentTheme, currentLang, savedResultsVisible, shareSectionVisible, currentResultId, selectedClassName: D.savedClassesSelect ? D.savedClassesSelect.value : '', resultClassFilter: resultClassFilterValue, shareCode, classUpdatedAt, deletedClasses, resultUpdatedAt, deletedResults, lastCloudSyncAt, shiritoriActive, shiritoriWords, shiritoriCurrentIndex, shiritoriLastChar, shiritoriLabels, savedNameClasses, savedResults})); } catch(e) {}
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem('gdt');
+    if (!raw) return false;
+    const s = JSON.parse(raw);
+    names = s.names || [];
+    marks = s.marks || [];
+    reachedGoals = s.reachedGoals || [];
+    startMark = s.startMark ?? 0;
+    goalMark = s.goalMark ?? 0;
+    decreasingMode = s.decreasingMode ?? false;
+    savedGroups = s.savedGroups || null;
+    savedSort = s.savedSort || null;
+    currentTheme = s.currentTheme || 'light';
+    document.documentElement.setAttribute('data-theme', currentTheme);
+    shiritoriActive = s.shiritoriActive || false;
+    shiritoriWords = s.shiritoriWords || [];
+    shiritoriCurrentIndex = s.shiritoriCurrentIndex || 0;
+    shiritoriLastChar = s.shiritoriLastChar || '';
+    shiritoriLabels = s.shiritoriLabels || [];
+    savedNameClasses = s.savedNameClasses || {};
+    savedResults = s.savedResults || [];
+    currentLang = s.currentLang || 'en';
+    savedResultsVisible = s.savedResultsVisible !== false;
+    shareSectionVisible = s.shareSectionVisible !== false;
+    currentResultId = s.currentResultId || null;
+    shareCode = s.shareCode || '';
+    resultClassFilterValue = s.resultClassFilter || '';
+    classUpdatedAt = s.classUpdatedAt || {};
+    deletedClasses = s.deletedClasses || {};
+    resultUpdatedAt = s.resultUpdatedAt || {};
+    deletedResults = s.deletedResults || {};
+    lastCloudSyncAt = s.lastCloudSyncAt || null;
+
+    D.nameInput.value = '';
+    D.startMarkInput.value = startMark;
+    D.goalMarkInput.value = goalMark;
+    D.goalField.classList.toggle('hidden', decreasingMode);
+    D.themeSelect.value = currentTheme;
+    document.documentElement.setAttribute('data-theme', currentTheme);
+
+    const modeRadio = document.querySelector(`input[name="mode"][value="${s.mode || 'group'}"]`);
+    if (modeRadio) modeRadio.checked = true;
+    if ((s.mode || 'group') === 'group') D.numGroupsField.classList.remove('hidden');
+    else D.numGroupsField.classList.add('hidden');
+    D.numGroupsInput.value = s.numGroups || 2;
+
+    const curResult = currentResultId ? savedResults.find(r => r.id === currentResultId) : null;
+    if (!curResult) currentResultId = null;
+    D.remarkInput.value = curResult ? (curResult.remark || '') : '';
+
+    applyTranslations();
+    renderUI();
+    if (s.selectedClassName && savedNameClasses[s.selectedClassName]) {
+      D.savedClassesSelect.value = s.selectedClassName;
+    }
+    if (D.shareCodeInput) D.shareCodeInput.value = shareCode || '';
+    const inferredOnLoad = inferUntaggedResults();
+    if (inferredOnLoad.length) {
+      inferredOnLoad.forEach(r => { resultUpdatedAt[r.id] = nowISO(); });
+      saveState();
+      renderSavedResultsList();
+    }
+    return true;
+  } catch(e) { return false; }
+}
+
+function renderUI() {
+  renderNames();
+  renderSavedClassesSelect();
+  renderSavedClassesList();
+  renderSavedResultsList();
+  renderShareStatus();
+  renderShareSection();
+
+  if (names.length > 0 || marks.length > 0 || shiritoriActive) {
+    D.results.classList.remove('hidden');
+    D.markSystem.classList.remove('hidden');
+    D.shiritoriSystem.classList.remove('hidden');
+    D.remarkSection.classList.remove('hidden');
+  } else {
+    D.results.classList.add('hidden');
+    D.markSystem.classList.add('hidden');
+    D.shiritoriSystem.classList.add('hidden');
+    D.remarkSection.classList.add('hidden');
+  }
+
+  renderSavedResults();
+  renderMarkList();
+  renderHistory();
+  renderGoalTable();
+  renderShiritori();
+}
+
+function renderNames() {
+  if (D.namesCount) {
+    D.namesCount.style.display = names.length ? '' : 'none';
+    D.namesCount.textContent = names.length ? t('memberCount', names.length) : '';
+  }
+  if (D.clearNamesBtn) {
+    D.clearNamesBtn.style.display = names.length ? '' : 'none';
+    D.clearNamesBtn.textContent = clearNamesArmed ? t('tapAgainToClear') : t('clearAllNames');
+  }
+  D.namesContainer.innerHTML = '';
+  if (names.length === 0) {
+    D.namesContainer.appendChild(D.emptyList);
+    D.emptyList.style.display = 'block';
+    D.emptyList.innerHTML = t('emptyList');
+    renderGroupsHint();
+    return;
+  }
+  D.emptyList.style.display = 'none';
+  names.forEach((name, i) => {
+    const chip = document.createElement('div');
+    chip.className = 'name-chip';
+    chip.innerHTML = `<span>${escapeHtml(name)}</span><button class="danger">×</button>`;
+    const removeBtn = chip.querySelector('button');
+    removeBtn.setAttribute('aria-label', `${t('removeName')}: ${name}`);
+    removeBtn.onclick = () => removeName(i);
+    D.namesContainer.appendChild(chip);
+  });
+  renderGroupsHint();
+}
+
+function renderGroupsHint() {
+  if (!D.numGroupsHint || !D.numGroupsInput) return;
+  if (!names.length) { D.numGroupsHint.textContent = ''; return; }
+  const groups = Math.max(1, Math.min(parseInt(D.numGroupsInput.value, 10) || 1, names.length));
+  const perGroup = Math.ceil(names.length / groups);
+  D.numGroupsHint.textContent = t('groupsHint', names.length, groups, perGroup);
+}
+
+let clearNamesArmed = false;
+let clearNamesTimer = null;
+
+function clearAllNames() {
+  if (!clearNamesArmed) {
+    clearNamesArmed = true;
+    renderNames();
+    clearNamesTimer = setTimeout(() => { clearNamesArmed = false; renderNames(); }, 3000);
+    return;
+  }
+  if (clearNamesTimer) clearTimeout(clearNamesTimer);
+  clearNamesArmed = false;
+  names = [];
+  saveState();
+  renderUI();
+  D.nameInput.focus();
+}
+
+function togglePasteNames() {
+  if (!D.pasteNamesArea) return;
+  const opening = D.pasteNamesArea.classList.contains('hidden');
+  D.pasteNamesArea.classList.toggle('hidden', !opening);
+  if (D.togglePasteBtn) D.togglePasteBtn.setAttribute('aria-expanded', opening ? 'true' : 'false');
+  if (opening) D.pasteNamesInput.focus();
+}
+
+function addPastedNames() {
+  const parts = D.pasteNamesInput.value.split(/[\n,;]+/).map(s => s.trim()).filter(Boolean);
+  let added = 0, skipped = 0;
+  parts.forEach(part => {
+    const name = part.slice(0, 50);
+    if (!name || names.includes(name)) skipped++;
+    else { names.push(name); added++; }
+  });
+  D.pasteNamesInput.value = '';
+  if (added) { saveState(); renderUI(); }
+  showToast(added ? t('namesAdded', added, skipped) : t('noNamesToAdd'));
+  if (added) D.nameInput.focus();
+}
+
+function renderSavedClassesSelect() {
+  const selectedClassName = D.savedClassesSelect.value;
+  D.savedClassesSelect.innerHTML = '<option value="">' + t('selectClass') + '</option>';
+  Object.keys(savedNameClasses).forEach(className => {
+    const option = document.createElement('option');
+    option.value = className;
+    option.textContent = className;
+    D.savedClassesSelect.appendChild(option);
+  });
+  if (selectedClassName && savedNameClasses[selectedClassName]) {
+    D.savedClassesSelect.value = selectedClassName;
+  }
+}
+
+function renderSavedClassesList() {
+  D.savedClassesList.innerHTML = '';
+  const keys = Object.keys(savedNameClasses);
+  if (keys.length === 0) {
+    D.savedClassesList.textContent = t('noSavedClasses');
+    return;
+  }
+  keys.forEach(className => {
+    const count = savedNameClasses[className].length;
+    const chip = document.createElement('button');
+    chip.type = 'button';
+    chip.className = 'secondary class-chip';
+    chip.textContent = `${className} (${count} names)`;
+    chip.onclick = () => {
+      D.savedClassesSelect.value = className;
+      resultClassFilterValue = className;
+      if (D.resultClassFilter) D.resultClassFilter.value = className;
+      saveState();
+      renderSavedResultsList();
+    };
+    D.savedClassesList.appendChild(chip);
+  });
+}
+
+function renderResultClassFilter() {
+  if (!D.resultClassFilter) return;
+  const classNames = [...new Set([...Object.keys(savedNameClasses), ...savedResults.map(r => r.className || '')].filter(Boolean))].sort((a, b) => a.localeCompare(b));
+  const hasNoClass = savedResults.some(r => !r.className);
+  const validValues = new Set(['', ...classNames, ...(hasNoClass ? ['__no_class__'] : [])]);
+  if (!validValues.has(resultClassFilterValue)) resultClassFilterValue = '';
+  const signature = classNames.join('') + '|' + (hasNoClass ? '1' : '0') + '|' + currentLang;
+  if (signature !== resultFilterOptionsSignature || D.resultClassFilter.options.length === 0) {
+    D.resultClassFilter.innerHTML = '';
+    const addOption = (value, label) => {
+      const option = document.createElement('option');
+      option.value = value;
+      option.textContent = label;
+      D.resultClassFilter.appendChild(option);
+    };
+    addOption('', t('allClasses'));
+    classNames.forEach(name => addOption(name, name));
+    if (hasNoClass) addOption('__no_class__', t('noClassFilter'));
+    resultFilterOptionsSignature = signature;
+  }
+  D.resultClassFilter.value = resultClassFilterValue;
+}
+
+function resultMembers(result) {
+  if (result.mode === 'group' && Array.isArray(result.groups)) return result.groups.flat();
+  return Array.isArray(result.sort) ? result.sort : [];
+}
+
+function inferClassNameForResult(result) {
+  const members = [...new Set(resultMembers(result))];
+  if (!members.length) return '';
+  let bestName = '';
+  let bestRatio = 0;
+  let tied = false;
+  Object.keys(savedNameClasses).forEach(name => {
+    const classSet = new Set(savedNameClasses[name] || []);
+    const overlap = members.filter(m => classSet.has(m)).length;
+    const ratio = overlap / members.length;
+    if (ratio >= 0.75) {
+      if (ratio > bestRatio) { bestName = name; bestRatio = ratio; tied = false; }
+      else if (ratio === bestRatio) tied = true;
+    }
+  });
+  return tied ? '' : bestName;
+}
+
+function inferUntaggedResults() {
+  const changed = [];
+  savedResults.forEach(result => {
+    if (!result.className) {
+      const inferred = inferClassNameForResult(result);
+      if (inferred) { result.className = inferred; changed.push(result); }
+    }
+  });
+  return changed;
+}
+
+function resolveResultClassName() {
+  const selected = (D.savedClassesSelect && D.savedClassesSelect.value) || '';
+  if (selected) return { className: selected, createdClassName: '' };
+  const typed = D.classNameInput.value.trim();
+  if (typed) return { className: typed, createdClassName: '' };
+  const exactMatches = Object.keys(savedNameClasses).filter(name => {
+    const members = savedNameClasses[name] || [];
+    return members.length === names.length && members.every(m => names.includes(m));
+  });
+  if (exactMatches.length === 1) return { className: exactMatches[0], createdClassName: '' };
+  const usedNumbers = [...Object.keys(savedNameClasses), ...savedResults.map(r => r.className || '')].map(name => {
+    const match = /^Class (\d+)$/.exec(name);
+    return match ? parseInt(match[1], 10) : 0;
+  });
+  const className = 'Class ' + (Math.max(0, ...usedNumbers) + 1);
+  savedNameClasses[className] = [...names];
+  classUpdatedAt[className] = nowISO();
+  delete deletedClasses[className];
+  return { className, createdClassName: className };
+}
+
+function renderSavedResultsList() {
+  renderResultClassFilter();
+  const filterVal = resultClassFilterValue;
+  D.savedResultsList.classList.toggle('hidden', !savedResultsVisible);
+  if (D.resultClassFilterRow) D.resultClassFilterRow.classList.toggle('hidden', !savedResultsVisible);
+  if (D.toggleSavedResultsBtn) {
+    D.toggleSavedResultsBtn.textContent = savedResultsVisible ? t('hideSavedResults') : t('showSavedResults');
+    D.toggleSavedResultsBtn.setAttribute('aria-expanded', savedResultsVisible ? 'true' : 'false');
+  }
+  D.savedResultsList.innerHTML = '';
+  if (savedResults.length === 0) {
+    D.savedResultsList.textContent = filterVal ? t('noResultsForClass') : t('noSavedResults');
+    return;
+  }
+  const filteredResults = filterVal === '__no_class__'
+    ? savedResults.filter(r => !r.className)
+    : filterVal
+      ? savedResults.filter(r => r.className === filterVal)
+      : savedResults;
+  if (filteredResults.length === 0) {
+    D.savedResultsList.textContent = t('noResultsForClass');
+    return;
+  }
+  filteredResults.slice().reverse().forEach(result => {
+    const div = document.createElement('div');
+    div.className = 'saved-result-item';
+    const content = result.mode === 'group'
+      ? (result.groups || []).map((g,i) => `${escapeHtml(t('groupLabel', i + 1))}: ${(g || []).map(n => escapeHtml(n)).join(', ')}`).join('; ')
+      : (result.sort || []).map((n,i) => `${i + 1}. ${escapeHtml(n)}`).join(', ');
+    div.innerHTML = `
+      <div class="saved-result-header">${result.mode === 'group' ? t('resultsGroups') : t('resultsSort')}${result.className ? ' • ' + escapeHtml(result.className) : ''} • ${escapeHtml(result.timestamp || '')}</div>
+      <div class="saved-result-content">${content}</div>
+      ${result.remark ? `<div class="saved-result-remark">${escapeHtml(result.remark)}</div>` : ''}
+      <div class="saved-result-actions">
+        <button type="button" class="secondary" onclick="loadSavedResult('${result.id}')">${t('viewResults')}</button>
+        <button type="button" class="danger" onclick="deleteSavedResult('${result.id}')">${t('deleteResult')}</button>
+      </div>
+    `;
+    D.savedResultsList.appendChild(div);
+  });
+}
+
+function toggleSavedResults() {
+  savedResultsVisible = !savedResultsVisible;
+  saveState();
+  renderSavedResultsList();
+}
+
+function nowISO() { return new Date().toISOString(); }
+function timeOf(iso) { const t = Date.parse(iso || ''); return isNaN(t) ? 0 : t; }
+
+function cloudConfigured() {
+  return /^https:\/\//.test(CLOUD_CONFIG.supabaseUrl || '') && (CLOUD_CONFIG.supabaseAnonKey || '').length >= 10;
+}
+
+function backupLocalState() {
+  try {
+    const raw = localStorage.getItem('gdt');
+    if (!raw) return;
+    localStorage.setItem('gdt-backup-' + Date.now(), raw);
+    const keys = Object.keys(localStorage).filter(k => k.indexOf('gdt-backup-') === 0).sort();
+    while (keys.length > 3) localStorage.removeItem(keys.shift());
+  } catch (e) {}
+}
+
+async function cloudRequest(path, method, body) {
+  const res = await fetch(CLOUD_CONFIG.supabaseUrl.replace(/\/$/, '') + '/rest/v1/' + path, {
+    method: method || 'GET',
+    headers: {
+      'apikey': CLOUD_CONFIG.supabaseAnonKey,
+      'Authorization': 'Bearer ' + CLOUD_CONFIG.supabaseAnonKey,
+      'Content-Type': 'application/json',
+      'Prefer': 'resolution=merge-duplicates,return=minimal',
+    },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  if (!res.ok) throw new Error('Cloud request failed: ' + res.status);
+  return (method || 'GET') === 'GET' ? res.json() : null;
+}
+
+function cloudFetchClasses(code) {
+  return cloudRequest('shared_classes?select=name,members,updated_at&workspace=eq.' + encodeURIComponent(code), 'GET');
+}
+function cloudFetchResults(code) {
+  return cloudRequest('shared_results?select=id,payload,client_ts,updated_at&workspace=eq.' + encodeURIComponent(code), 'GET');
+}
+function cloudUpsertClass(code, name, members, ts) {
+  return cloudRequest('shared_classes', 'POST', [{ workspace: code, name: name, members: [...members], updated_at: ts }]);
+}
+function cloudDeleteClass(code, name) {
+  return cloudRequest('shared_classes?workspace=eq.' + encodeURIComponent(code) + '&name=eq.' + encodeURIComponent(name), 'DELETE');
+}
+function cloudUpsertResult(code, result, ts) {
+  return cloudRequest('shared_results', 'POST', [{ workspace: code, id: result.id, payload: result, client_ts: parseInt(result.id, 10) || 0, updated_at: ts }]);
+}
+function cloudDeleteResult(code, id) {
+  return cloudRequest('shared_results?workspace=eq.' + encodeURIComponent(code) + '&id=eq.' + encodeURIComponent(id), 'DELETE');
+}
+
+function normalizeShareCode(raw) {
+  return (raw || '').trim().toUpperCase().replace(/\s+/g, '');
+}
+
+function generateShareCode() {
+  const alphabet = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+  const buf = new Uint8Array(8);
+  (window.crypto || window.msCrypto).getRandomValues(buf);
+  const raw = Array.from(buf).map(b => alphabet[b % alphabet.length]).join('');
+  return 'KETTLE-' + raw.slice(0, 4) + '-' + raw.slice(4);
+}
+
+function renderShareStatus() {
+  if (!D.shareStatus) return;
+  if (!cloudConfigured()) { D.shareStatus.textContent = t('shareStatusNotConfigured'); D.shareStatus.style.color = 'var(--muted)'; return; }
+  if (cloudSyncState === 'syncing') { D.shareStatus.textContent = t('cloudSyncing'); D.shareStatus.style.color = 'var(--muted)'; }
+  else if (cloudSyncState === 'offline') { D.shareStatus.textContent = t('cloudOffline'); D.shareStatus.style.color = 'var(--danger)'; }
+  else if (shareCode) { D.shareStatus.textContent = t('cloudConnected', shareCode); D.shareStatus.style.color = 'var(--success)'; }
+  else { D.shareStatus.textContent = t('shareStatusDisconnected'); D.shareStatus.style.color = 'var(--muted)'; }
+}
+
+function renderShareSection() {
+  if (D.shareSectionBody) D.shareSectionBody.classList.toggle('hidden', !shareSectionVisible);
+  if (D.toggleShareBtn) {
+    D.toggleShareBtn.textContent = shareSectionVisible ? t('hideShareSection') : t('showShareSection');
+    D.toggleShareBtn.setAttribute('aria-expanded', shareSectionVisible ? 'true' : 'false');
+  }
+}
+
+function toggleShareSection() {
+  shareSectionVisible = !shareSectionVisible;
+  saveState();
+  renderShareSection();
+}
+
+function cloudPushSucceeded() {
+  lastCloudSyncAt = nowISO();
+  saveState();
+  if (cloudSyncState !== 'syncing') { cloudSyncState = 'connected'; renderShareStatus(); }
+  startCloudPolling();
+}
+
+function startCloudPolling() {
+  if (cloudPollTimer !== null) { clearInterval(cloudPollTimer); cloudPollTimer = null; }
+  if (!shareCode || !cloudConfigured()) return;
+  cloudPollTimer = setInterval(() => {
+    if (document.hidden || cloudSyncState === 'syncing') return;
+    if (shareCode && cloudConfigured()) syncWithCloud(shareCode, { quiet: true, backup: false });
+  }, 30000);
+}
+
+function stopCloudPolling() {
+  if (cloudPollTimer !== null) { clearInterval(cloudPollTimer); cloudPollTimer = null; }
+}
+
+function cloudAutoSync() {
+  if (!shareCode || !cloudConfigured() || cloudSyncState === 'syncing') return;
+  syncWithCloud(shareCode, { quiet: true, backup: false });
+}
+function cloudPushFailed() {
+  cloudSyncState = 'offline';
+  renderShareStatus();
+}
+
+function pushSavedClassToCloud(name) {
+  if (!shareCode || !cloudConfigured() || !savedNameClasses[name]) return;
+  cloudUpsertClass(shareCode, name, savedNameClasses[name], classUpdatedAt[name] || nowISO()).then(cloudPushSucceeded).catch(cloudPushFailed);
+}
+function deleteClassFromCloud(name) {
+  if (!shareCode || !cloudConfigured()) return;
+  cloudDeleteClass(shareCode, name).then(cloudPushSucceeded).catch(cloudPushFailed);
+}
+function pushSavedResultToCloud(result) {
+  if (!shareCode || !cloudConfigured() || !result) return;
+  cloudUpsertResult(shareCode, result, resultUpdatedAt[result.id] || nowISO()).then(cloudPushSucceeded).catch(cloudPushFailed);
+}
+function deleteResultFromCloud(id) {
+  if (!shareCode || !cloudConfigured()) return;
+  cloudDeleteResult(shareCode, id).then(cloudPushSucceeded).catch(cloudPushFailed);
+}
+
+async function syncWithCloud(code, opts) {
+  opts = opts || {};
+  if (cloudSyncState === 'syncing') return false;
+  if (!cloudConfigured()) { cloudSyncState = 'notConfigured'; renderShareStatus(); return false; }
+  cloudSyncState = 'syncing';
+  renderShareStatus();
+  if (opts.backup !== false) backupLocalState();
+  let cloudClasses = [], cloudResults = [];
+  try {
+    const fetched = await Promise.all([cloudFetchClasses(code), cloudFetchResults(code)]);
+    cloudClasses = fetched[0] || [];
+    cloudResults = fetched[1] || [];
+  } catch (e) {
+    cloudSyncState = 'offline';
+    renderShareStatus();
+    if (!opts.quiet) showToast(t('cloudFailed'));
+    startCloudPolling();
+    return false;
+  }
+  try {
+    const firstSync = !lastCloudSyncAt;
+    const cloudClassByName = {};
+    cloudClasses.forEach(row => { cloudClassByName[row.name] = row; });
+    const cloudResultById = {};
+    cloudResults.forEach(row => { cloudResultById[row.id] = row; });
+
+    const mergedClasses = {};
+    const mergedClassTs = {};
+    const classPushes = [];
+    const classDeletes = [];
+    Object.entries(deletedClasses).forEach(([name, ts]) => {
+      const c = cloudClassByName[name];
+      if (c && timeOf(ts) >= timeOf(c.updated_at)) classDeletes.push(name);
+    });
+    cloudClasses.forEach(row => {
+      const tomb = deletedClasses[row.name];
+      if (tomb && timeOf(tomb) >= timeOf(row.updated_at)) return;
+      mergedClasses[row.name] = Array.isArray(row.members) ? row.members : [];
+      mergedClassTs[row.name] = row.updated_at;
+    });
+    Object.entries(savedNameClasses).forEach(([name, members]) => {
+      const localTs = classUpdatedAt[name] || null;
+      const tomb = deletedClasses[name];
+      if (tomb && (!localTs || timeOf(tomb) >= timeOf(localTs))) return;
+      if (Object.prototype.hasOwnProperty.call(mergedClasses, name)) {
+        if (localTs && timeOf(localTs) > timeOf(mergedClassTs[name])) {
+          mergedClasses[name] = [...members];
+          mergedClassTs[name] = localTs;
+          classPushes.push(name);
+        }
+      } else {
+        const remotelyDeleted = !firstSync && localTs && timeOf(localTs) <= timeOf(lastCloudSyncAt);
+        if (remotelyDeleted) return;
+        mergedClasses[name] = [...members];
+        if (localTs) mergedClassTs[name] = localTs;
+        classPushes.push(name);
+      }
+    });
+
+    const mergedResultsById = {};
+    const mergedResultTs = {};
+    const resultPushes = [];
+    const resultDeletes = [];
+    Object.entries(deletedResults).forEach(([id, ts]) => {
+      const c = cloudResultById[id];
+      if (c && timeOf(ts) >= timeOf(c.updated_at)) resultDeletes.push(id);
+    });
+    cloudResults.forEach(row => {
+      const tomb = deletedResults[row.id];
+      if (tomb && timeOf(tomb) >= timeOf(row.updated_at)) return;
+      if (row.payload) { mergedResultsById[row.id] = row.payload; mergedResultTs[row.id] = row.updated_at; }
+    });
+    savedResults.forEach(result => {
+      const localTs = resultUpdatedAt[result.id] || null;
+      const tomb = deletedResults[result.id];
+      if (tomb && (!localTs || timeOf(tomb) >= timeOf(localTs))) return;
+      if (Object.prototype.hasOwnProperty.call(mergedResultsById, result.id)) {
+        if (localTs && timeOf(localTs) > timeOf(mergedResultTs[result.id])) {
+          mergedResultsById[result.id] = result;
+          mergedResultTs[result.id] = localTs;
+          resultPushes.push(result);
+        }
+      } else {
+        const remotelyDeleted = !firstSync && localTs && timeOf(localTs) <= timeOf(lastCloudSyncAt);
+        if (remotelyDeleted) return;
+        mergedResultsById[result.id] = result;
+        if (localTs) mergedResultTs[result.id] = localTs;
+        resultPushes.push(result);
+      }
+    });
+    const mergedResults = Object.values(mergedResultsById)
+      .sort((a, b) => (parseInt(b.id, 10) || 0) - (parseInt(a.id, 10) || 0))
+      .slice(0, 50);
+    const keptIds = new Set(mergedResults.map(r => r.id));
+
+    await Promise.all(classPushes.map(async name => {
+      const ts = mergedClassTs[name] || nowISO();
+      mergedClassTs[name] = ts;
+      await cloudUpsertClass(code, name, mergedClasses[name], ts);
+    }));
+    await Promise.all(classDeletes.map(name => cloudDeleteClass(code, name)));
+    await Promise.all(resultPushes.filter(r => keptIds.has(r.id)).map(async r => {
+      const ts = mergedResultTs[r.id] || nowISO();
+      mergedResultTs[r.id] = ts;
+      await cloudUpsertResult(code, r, ts);
+    }));
+    await Promise.all(resultDeletes.map(id => cloudDeleteResult(code, id)));
+
+    let pulledChange = false;
+    Object.entries(mergedClasses).forEach(([name, members]) => {
+      if (!savedNameClasses[name] || JSON.stringify(savedNameClasses[name]) !== JSON.stringify(members)) pulledChange = true;
+    });
+    Object.keys(savedNameClasses).forEach(name => { if (!Object.prototype.hasOwnProperty.call(mergedClasses, name)) pulledChange = true; });
+    const localResultsById = {};
+    savedResults.forEach(r => { localResultsById[r.id] = r; });
+    mergedResults.forEach(r => {
+      if (!localResultsById[r.id] || JSON.stringify(localResultsById[r.id]) !== JSON.stringify(r)) pulledChange = true;
+    });
+    savedResults.forEach(r => { if (!mergedResultsById[r.id]) pulledChange = true; });
+
+    savedNameClasses = mergedClasses;
+    classUpdatedAt = mergedClassTs;
+    savedResults = mergedResults;
+    resultUpdatedAt = {};
+    mergedResults.forEach(r => { if (mergedResultTs[r.id]) resultUpdatedAt[r.id] = mergedResultTs[r.id]; });
+    deletedClasses = {};
+    deletedResults = {};
+    lastCloudSyncAt = nowISO();
+    shareCode = code;
+    if (D.shareCodeInput) D.shareCodeInput.value = code;
+    const inferredOnSync = inferUntaggedResults();
+    inferredOnSync.forEach(r => { resultUpdatedAt[r.id] = nowISO(); });
+    saveState();
+    renderUI();
+    cloudSyncState = 'connected';
+    renderShareStatus();
+    if (!opts.quiet) showToast(t('cloudSynced'));
+    else if (pulledChange || inferredOnSync.length) showToast(t('cloudUpdated'));
+    inferredOnSync.forEach(r => pushSavedResultToCloud(r));
+    startCloudPolling();
+    return true;
+  } catch (e) {
+    cloudSyncState = 'offline';
+    renderShareStatus();
+    if (!opts.quiet) showToast(t('cloudFailed'));
+    startCloudPolling();
+    return false;
+  }
+}
+
+async function connectShareCode() {
+  const code = normalizeShareCode(D.shareCodeInput ? D.shareCodeInput.value : '');
+  if (!code || code.length < 8) { showToast(t('invalidShareCode')); return; }
+  if (!cloudConfigured()) {
+    cloudSyncState = 'notConfigured';
+    renderShareStatus();
+    showToast(t('shareStatusNotConfigured'));
+    return;
+  }
+  if (code !== shareCode) {
+    backupLocalState();
+    shareCode = code;
+    classUpdatedAt = {};
+    resultUpdatedAt = {};
+    deletedClasses = {};
+    deletedResults = {};
+    lastCloudSyncAt = null;
+    saveState();
+  }
+  const ok = await syncWithCloud(code);
+  if (!ok) saveState();
+  startCloudPolling();
+}
+
+function createShareCode() {
+  if (!D.shareCodeInput) return;
+  D.shareCodeInput.value = generateShareCode();
+  connectShareCode();
+}
+
+function disconnectShare() {
+  backupLocalState();
+  shareCode = '';
+  classUpdatedAt = {};
+  resultUpdatedAt = {};
+  deletedClasses = {};
+  deletedResults = {};
+  lastCloudSyncAt = null;
+  cloudSyncState = 'disconnected';
+  stopCloudPolling();
+  if (D.shareCodeInput) D.shareCodeInput.value = '';
+  saveState();
+  renderUI();
+  showToast(t('disconnectedToast'));
+}
+
+function exportBackup() {
+  try {
+    const data = { exportedAt: nowISO(), version: 1, savedNameClasses: savedNameClasses, savedResults: savedResults };
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'group-division-backup.json';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    showToast(t('backupExported'));
+  } catch (e) { showToast(t('cloudFailed')); }
+}
+
+function syncRemarkToCurrentResult() {
+  if (!currentResultId) return;
+  const result = savedResults.find(r => r.id === currentResultId);
+  if (!result) return;
+  result.remark = D.remarkInput.value.trim();
+  resultUpdatedAt[result.id] = nowISO();
+  delete deletedResults[result.id];
+  saveState();
+  renderSavedResultsList();
+  pushSavedResultToCloud(result);
+}
+
+function saveResult() {
+  if (names.length === 0) return;
+  const mode = document.querySelector('input[name="mode"]:checked').value;
+  const resolvedClass = resolveResultClassName();
+  const result = {
+    id: Date.now().toString(),
+    mode: mode,
+    numGroups: parseInt(D.numGroupsInput.value, 10) || 1,
+    groups: savedGroups,
+    sort: savedSort,
+    className: resolvedClass.className,
+    remark: D.remarkInput.value.trim(),
+    timestamp: new Date().toLocaleString()
+  };
+  currentResultId = result.id;
+  resultUpdatedAt[result.id] = nowISO();
+  delete deletedResults[result.id];
+  savedResults.unshift(result);
+  if (savedResults.length > 50) savedResults.pop();
+  saveState();
+  renderSavedResultsList();
+  showToast(t('resultSaved'));
+  pushSavedResultToCloud(result);
+  if (resolvedClass.createdClassName) pushSavedClassToCloud(resolvedClass.createdClassName);
+}
+
+function loadSavedResult(id) {
+  const result = savedResults.find(r => r.id === id);
+  if (!result) return;
+  currentResultId = id;
+  savedGroups = result.groups;
+  savedSort = result.sort;
+  D.remarkInput.value = result.remark || '';
+  D.results.classList.remove('hidden');
+  D.markSystem.classList.remove('hidden');
+  D.shiritoriSystem.classList.remove('hidden');
+  D.remarkSection.classList.remove('hidden');
+
+  // Initialize marks based on loaded groups/sort
+  marks = [];
+  shiritoriLabels = [];
+  if (result.mode === 'group' && savedGroups) {
+    shiritoriLabels = savedGroups.map((g, i) => t('groupLabel', i + 1));
+  } else if (result.mode === 'sort' && savedSort) {
+    shiritoriLabels = savedSort.slice();
+  }
+  if (shiritoriLabels.length > 0) {
+    const count = shiritoriLabels.length;
+    if (count > 2) {
+      startMark = 5;
+      goalMark = 0;
+      decreasingMode = true;
+    } else {
+      startMark = 0;
+      goalMark = 10;
+      decreasingMode = false;
+    }
+    marks = shiritoriLabels.map(l => ({ label: l, currentMark: startMark, changes: [startMark], reachedGoal: false }));
+  }
+
+  // Reset shiritori state
+  shiritoriActive = false;
+  shiritoriWords = [];
+  shiritoriCurrentIndex = 0;
+  shiritoriLastChar = '';
+
+  saveState();
+  renderSavedResults();
+  renderMarkList();
+  renderHistory();
+  renderGoalTable();
+  renderShiritori();
+  showToast(t('resultLoaded'));
+}
+
+function deleteSavedResult(id) {
+  savedResults = savedResults.filter(r => r.id !== id);
+  if (currentResultId === id) currentResultId = null;
+  deletedResults[id] = nowISO();
+  delete resultUpdatedAt[id];
+  saveState();
+  renderSavedResultsList();
+  showToast(t('resultDeleted'));
+  deleteResultFromCloud(id);
+}
+
+function saveClass() {
+  const className = D.classNameInput.value.trim();
+  if (!className) { showToast('Please enter a class name.'); return; }
+  if (savedNameClasses[className]) { showToast(t('classExists')); return; }
+  savedNameClasses[className] = [...names];
+  classUpdatedAt[className] = nowISO();
+  delete deletedClasses[className];
+  saveState();
+  renderSavedClassesSelect();
+  renderSavedClassesList();
+  renderSavedResultsList();
+  D.classNameInput.value = '';
+  showToast(t('classSaved'));
+  pushSavedClassToCloud(className);
+}
+
+function updateClass() {
+  const className = D.classNameInput.value.trim() || D.savedClassesSelect.value;
+  if (!className) { showToast(t('selectClass')); return; }
+  if (!savedNameClasses[className]) { showToast(t('classNotFound')); return; }
+  if (names.length === 0) { showToast(t('toastEmpty')); return; }
+  savedNameClasses[className] = [...names];
+  classUpdatedAt[className] = nowISO();
+  delete deletedClasses[className];
+  saveState();
+  renderSavedClassesSelect();
+  D.savedClassesSelect.value = className;
+  renderSavedClassesList();
+  renderSavedResultsList();
+  showToast(t('classUpdated'));
+  pushSavedClassToCloud(className);
+}
+
+function loadClass() {
+  const className = D.savedClassesSelect.value;
+  if (!className) { showToast(t('selectClass')); return; }
+  if (!savedNameClasses[className]) { showToast(t('classNotFound')); return; }
+  names = [...savedNameClasses[className]];
+  resultClassFilterValue = className;
+  if (D.resultClassFilter) D.resultClassFilter.value = className;
+  renderNames();
+  renderSavedResultsList();
+  saveState();
+  showToast(t('classLoaded'));
+}
+
+function deleteClass() {
+  const className = D.savedClassesSelect.value;
+  if (!className) { showToast(t('selectClass')); return; }
+  if (!savedNameClasses[className]) { showToast(t('classNotFound')); return; }
+  delete savedNameClasses[className];
+  deletedClasses[className] = nowISO();
+  delete classUpdatedAt[className];
+  saveState();
+  renderSavedClassesSelect();
+  renderSavedClassesList();
+  renderSavedResultsList();
+  showToast(t('classDeleted'));
+  deleteClassFromCloud(className);
+}
+
+function renderSavedResults() {
+  D.resultsContainer.innerHTML = '';
+  if (savedGroups && savedGroups.length > 0) {
+    D.resultsTitle.innerHTML = t('resultsGroups');
+    const grid = document.createElement('div');
+    grid.className = 'groups-grid';
+    savedGroups.forEach((mem, idx) => {
+      const card = document.createElement('div');
+      card.className = 'group-card grouped';
+      card.style.borderColor = colorForIndex(idx);
+      card.innerHTML = `<div class="group-header" style="color:${colorForIndex(idx)}"><span>${t('groupLabel', idx + 1)}</span><span class="count-badge">${t('memberCount', mem.length)}</span></div><ul class="member-list">${mem.map(m => '<li style="color:' + colorForIndex(idx) + '">' + escapeHtml(m) + '</li>').join('')}</ul>`;
+      grid.appendChild(card);
+    });
+    D.resultsContainer.appendChild(grid);
+  } else if (savedSort && savedSort.length > 0) {
+    D.resultsTitle.innerHTML = t('resultsSort');
+    const list = document.createElement('ul');
+    list.className = 'sorted-list';
+    savedSort.forEach((name, idx) => {
+      const li = document.createElement('li');
+      li.textContent = t('sortItem', idx + 1, name);
+      li.style.color = colorForIndex(idx);
+      list.appendChild(li);
+    });
+    D.resultsContainer.appendChild(list);
+  }
+}
+
+function renderMarkList() {
+  D.markList.innerHTML = '';
+  if (marks.length === 0) {
+    D.emptyMarks.style.display = 'block';
+    D.resetMarksBar.classList.add('hidden');
+    return;
+  }
+  D.emptyMarks.style.display = 'none';
+  const maxVal = decreasingMode ? startMark : goalMark;
+  marks.forEach((m, i) => {
+    const row = document.createElement('li');
+    row.className = 'mark-row' + (m.reachedGoal ? ' highlight' : '');
+    const canSub = decreasingMode && m.currentMark > 0;
+    const canAdd = !decreasingMode && m.currentMark < goalMark;
+    row.innerHTML = `
+      <span class="mark-label">${escapeHtml(m.label)}</span>
+      <div class="mark-controls">
+        <button class="mark-sm" data-act="sub" ${!canSub ? 'disabled' : ''}>−1</button>
+        <input type="number" class="mark-value-input" value="${m.currentMark}" min="0" max="${maxVal}">
+        <button class="mark-sm" data-act="add" ${!canAdd ? 'disabled' : ''}>+1</button>
+        ${m.reachedGoal ? '<span class="mark-goal-reached">✓ GOAL</span>' : ''}
+      </div>`;
+    const sub = row.querySelector('[data-act="sub"]');
+    const add = row.querySelector('[data-act="add"]');
+    const inp = row.querySelector('input');
+    sub.onclick = () => addChange(m.label, -1, 'button');
+    add.onclick = () => addChange(m.label, 1, 'button');
+    const commit = () => {
+      let v = parseInt(inp.value, 10);
+      if (isNaN(v)) v = m.currentMark;
+      v = clamp(v);
+      inp.value = v;
+      const delta = v - m.currentMark;
+      if (delta !== 0) addChange(m.label, delta, 'edit');
+      saveState();
+      renderMarkList();
+    };
+    inp.onchange = commit;
+    inp.onblur = commit;
+    inp.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); commit(); inp.blur(); } };
+    D.markList.appendChild(row);
+  });
+  const anyReached = marks.some(m => m.reachedGoal);
+  D.resetMarksBar.classList.toggle('hidden', !anyReached);
+}
+
+function renderHistory() {
+  D.historyList.innerHTML = '';
+  if (marks.length === 0) {
+    const e = document.createElement('div');
+    e.className = 'history-entry empty';
+    e.innerHTML = t('historyEmpty');
+    D.historyList.appendChild(e);
+    return;
+  }
+  marks.forEach(m => {
+    const e = document.createElement('div');
+    e.className = 'history-entry';
+    const parts = [escapeHtml(m.label), m.changes[0]];
+    for (let i = 1; i < m.changes.length; i++) parts.push(m.changes[i]);
+    parts.push(`${t('currentMarkText')} ${m.currentMark}`);
+    e.innerHTML = `<span class="history-line">${parts.join(' ')}</span><span class="history-time">${m.changes.length > 1 ? nowStr() : ''}</span>`;
+    D.historyList.appendChild(e);
+  });
+}
+
+function renderGoalTable() {
+  D.goalTableBody.innerHTML = '';
+  if (reachedGoals.length === 0) {
+    D.goalTable.classList.add('hidden');
+    return;
+  }
+  D.goalTable.classList.remove('hidden');
+  reachedGoals.forEach(g => {
+    const row = document.createElement('div');
+    row.className = 'goal-row';
+    row.innerHTML = `<span class="goal-who">${escapeHtml(g.label)}</span><span class="goal-time">${g.time || '-'}</span>`;
+    D.goalTableBody.appendChild(row);
+  });
+}
+
+function renderShiritori() {
+  D.shiritoriSystem.classList.toggle('hidden', !(names.length > 0 || marks.length > 0 || shiritoriActive));
+  if (!shiritoriActive) {
+    D.shiritoriGame.classList.add('hidden');
+    return;
+  }
+  D.shiritoriGame.classList.remove('hidden');
+  const turnBadge = D.shiritoriTurnBadge;
+  if (shiritoriLabels.length > 0 && shiritoriCurrentIndex < shiritoriLabels.length) {
+    const label = shiritoriLabels[shiritoriCurrentIndex];
+    const color = colorForIndex(shiritoriCurrentIndex);
+    turnBadge.textContent = label;
+    turnBadge.style.backgroundColor = color;
+    turnBadge.style.color = '#fff';
+  }
+  D.shiritoriEntryList.innerHTML = '';
+  if (shiritoriWords.length === 0) {
+    D.shiritoriEmpty.style.display = 'block';
+  } else {
+    D.shiritoriEmpty.style.display = 'none';
+    shiritoriWords.forEach(w => {
+      const row = document.createElement('div');
+      row.className = 'shiritori-entry';
+      const color = colorForIndex(w.playerIndex);
+      const validClass = w.valid ? '' : ' invalid-mark';
+      row.innerHTML = `
+        <span class="player-color-dot" style="background:${color}"></span>
+        <span class="player-label">${escapeHtml(w.label)}</span>
+        <span class="word-text${validClass}">${escapeHtml(w.word)}</span>
+        ${!w.valid ? '<span class="invalid-mark">✗</span>' : ''}
+      `;
+      D.shiritoriEntryList.appendChild(row);
+    });
+  }
+}
+
+function validateWord(word) {
+  if (!word || word.trim() === '') return { valid: false, reason: 'empty' };
+  const trimmed = word.trim();
+  const parenMatch = trimmed.match(/^(.+?)\(([^)]+)\)$/);
+  const reading = parenMatch ? parenMatch[2] : trimmed;
+  const lastChar = reading.slice(-1);
+  if (lastChar === 'ん' || lastChar === 'ン') return { valid: false, reason: 'ends_n' };
+  if (shiritoriLastChar) {
+    const firstChar = reading.slice(0, 1);
+    if (toHiragana(firstChar) !== toHiragana(shiritoriLastChar)) return { valid: false, reason: 'chain' };
+  }
+  return { valid: true, reason: null };
+}
+
+function toHiragana(char) {
+  const code = char.charCodeAt(0);
+  if (code >= 0x30A1 && code <= 0x30F6) return String.fromCharCode(code - 0x60);
+  return char;
+}
+
+function shiritoriSubmit() {
+  const input = D.shiritoriInput;
+  const word = input.value.trim();
+  if (!word) return;
+  const validation = validateWord(word);
+  const currentIdx = shiritoriCurrentIndex;
+  const currentLabel = shiritoriLabels[currentIdx];
+  const valid = validation.valid;
+  shiritoriWords.push({ word: parenMatch(word) ? parenMatch(word)[1] : word, playerIndex: currentIdx, label: currentLabel, valid: valid, time: nowStr() });
+  if (!valid) {
+    shiritoriLastChar = '';
+    if (shiritoriLabels.length > 2) addChange(currentLabel, -1, 'button');
+    showToast(validation.reason === 'ends_n' ? t('shiritoriInvalid') : t('shiritoriChainInvalid'));
+  } else {
+    const readingMatch = word.match(/^(.+?)\(([^)]+)\)$/);
+    const reading = readingMatch ? readingMatch[2] : word;
+    shiritoriLastChar = toHiragana(reading.slice(-1));
+    shiritoriCurrentIndex = (shiritoriCurrentIndex + 1) % shiritoriLabels.length;
+    if (shiritoriLabels.length === 2) addChange(currentLabel, 1, 'button');
+  }
+  input.value = '';
+  saveState();
+  renderShiritori();
+  renderMarkList();
+  renderHistory();
+}
+
+function parenMatch(word) {
+  return word.match(/^(.+?)\(([^)]+)\)$/);
+}
+
+function initShiritoriMarks() {
+  if (shiritoriLabels.length === 0) return;
+  const count = shiritoriLabels.length;
+  if (count > 2) { startMark = 5; goalMark = 0; decreasingMode = true; }
+  else { startMark = 0; goalMark = 10; decreasingMode = false; }
+  marks = shiritoriLabels.map(l => ({ label: l, currentMark: startMark, changes: [startMark], reachedGoal: false }));
+  saveState();
+  renderMarkList();
+  renderHistory();
+  renderGoalTable();
+}
+
+function startShiritori() {
+  if (names.length === 0) { showToast(t('toastEmpty')); return; }
+  const mode = document.querySelector('input[name="mode"]:checked').value;
+  if (mode === 'group' && savedGroups) shiritoriLabels = savedGroups.map((g, i) => t('groupLabel', i + 1));
+  else if (mode === 'sort' && savedSort) shiritoriLabels = savedSort.slice();
+  else { showToast(t('toastEmpty')); return; }
+  shiritoriActive = true;
+  shiritoriWords = [];
+  shiritoriCurrentIndex = 0;
+  shiritoriLastChar = '';
+  initShiritoriMarks();
+  D.shiritoriSystem.classList.remove('hidden');
+  D.shiritoriGame.classList.remove('hidden');
+  renderShiritori();
+  renderUI();
+  showToast('Shiritori started!');
+  D.shiritoriInput.focus();
+}
+
+function resetShiritori() {
+  shiritoriActive = false;
+  shiritoriWords = [];
+  shiritoriCurrentIndex = 0;
+  shiritoriLastChar = '';
+  shiritoriLabels = [];
+  marks = [];
+  saveState();
+  renderUI();
+  renderMarkList();
+  renderHistory();
+  renderGoalTable();
+  renderShiritori();
+  showToast('Shiritori reset.');
+}
+
+function showGoalAnnounce(name, playConfetti) {
+  D.announceName.textContent = t('goalReachedSuffix', name);
+  const announce = D.goalAnnounce;
+  announce.classList.remove('hidden');
+  announce.classList.add('show');
+  if (playConfetti) startConfetti();
+  setTimeout(() => { announce.classList.remove('show'); setTimeout(() => announce.classList.add('hidden'), 350); }, 3000);
+  if (playConfetti) setTimeout(stopConfetti, 2200);
+  saveState();
+  renderMarkList();
+  renderGoalTable();
+}
+function startConfetti() {
+  D.confettiEl.style.display = 'block';
+  const colors = ['#fbbf24', '#f59e0b', '#ef4444', '#10b981', '#3b82f6', '#8b5cf6'];
+  for (let i = 0; i < 80; i++) {
+    const p = document.createElement('div');
+    p.className = 'confetti-piece';
+    p.style.left = Math.random() * 100 + 'vw';
+    p.style.background = colors[Math.floor(Math.random() * colors.length)];
+    p.style.animationDuration = (1 + Math.random()) + 's';
+    p.style.animationDelay = (Math.random() * 0.5) + 's';
+    D.confettiEl.appendChild(p);
+  }
+}
+function stopConfetti() {
+  D.confettiEl.innerHTML = '';
+  D.confettiEl.style.display = 'none';
+}
+
+function shuffle(a) { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; }
+function nowStr() { return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }); }
+function clamp(v) { return decreasingMode ? Math.max(0, Math.min(startMark, v)) : Math.max(0, Math.min(goalMark, v)); }
+function escapeHtml(t) { const d = document.createElement('div'); d.textContent = t; return d.innerHTML; }
+function showToast(m) { D.toast.innerHTML = m; D.toast.classList.add('show'); setTimeout(() => D.toast.classList.remove('show'), 2500); }
+
+function addName() {
+  const raw = D.nameInput.value.trim();
+  if (!raw) return;
+  if (names.includes(raw)) { showToast(t('toastDuplicate', raw)); D.nameInput.value = ''; return; }
+  names.push(raw);
+  renderNames();
+  D.nameInput.value = '';
+  D.nameInput.focus();
+  saveState();
+  renderUI();
+}
+function removeName(i) {
+  names.splice(i, 1);
+  renderNames();
+  saveState();
+  renderUI();
+}
+function addChange(who, delta, type = 'edit') {
+  marks.forEach(m => {
+    if (m.label === who) {
+      if (type === 'init') { m.changes = [startMark]; }
+      else if (type === 'reset') { m.changes = [startMark]; }
+      else { m.changes.push(delta); }
+      m.currentMark = (type === 'init' || type === 'reset') ? startMark : clamp(m.currentMark + delta);
+      if (type !== 'init' && type !== 'reset') {
+        m.reachedGoal = decreasingMode ? m.currentMark <= 0 : m.currentMark >= goalMark;
+        if (m.reachedGoal) {
+          const existing = reachedGoals.find(r => r.label === who);
+          if (existing) existing.time = nowStr();
+          else reachedGoals.push({ label: who, time: nowStr() });
+          showGoalAnnounce(who, true);
+        }
+      } else if (type === 'reset') { m.reachedGoal = false; }
+    }
+  });
+  renderMarkList();
+  renderHistory();
+  renderGoalTable();
+  saveState();
+}
+function initMarks() {
+  if (names.length === 0) { showToast(t('toastEmpty')); return; }
+  const sv = parseInt(D.startMarkInput.value, 10) || 0;
+  startMark = sv;
+  if (sv > 0) {
+    D.goalField.classList.add('hidden');
+    goalMark = 0;
+    decreasingMode = true;
+  } else {
+    D.goalField.classList.remove('hidden');
+    decreasingMode = false;
+    goalMark = parseInt(D.goalMarkInput.value, 10) > 0 ? parseInt(D.goalMarkInput.value, 10) : 10;
+    D.goalMarkInput.value = goalMark;
+  }
+  const mode = document.querySelector('input[name="mode"]:checked').value;
+  const labels = mode === 'group' ? (() => {
+    const n = parseInt(D.numGroupsInput.value, 10) || 1;
+    const gc = Math.max(1, Math.min(n, names.length));
+    const out = [];
+    for (let i = 1; i <= gc; i++) out.push(t('groupLabel', i));
+    return out;
+  })() : names.slice();
+  marks = labels.map(l => ({ label: l, currentMark: startMark, changes: [startMark], reachedGoal: false }));
+  saveState();
+  renderUI();
+  showToast(t('markSaved'));
+  D.markList.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function renderResultsFromShuffle(mode) {
+  D.resultsContainer.innerHTML = '';
+  D.results.classList.remove('hidden');
+  D.markSystem.classList.remove('hidden');
+  D.shiritoriSystem.classList.remove('hidden');
+  D.remarkSection.classList.remove('hidden');
+  if (mode === 'group') {
+    D.resultsTitle.innerHTML = t('resultsGroups');
+    const n = parseInt(D.numGroupsInput.value, 10) || 1;
+    const gc = Math.max(1, Math.min(n, names.length));
+    const sh = shuffle(names);
+    const groups = [];
+    for (let i = 0; i < sh.length; i++) {
+      const gi = i % gc;
+      if (!groups[gi]) groups[gi] = [];
+      groups[gi].push(sh[i]);
+    }
+    savedGroups = groups.filter(g => g && g.length > 0);
+    savedSort = null;
+    const grid = document.createElement('div');
+    grid.className = 'groups-grid';
+    savedGroups.forEach((mem, idx) => {
+      const card = document.createElement('div');
+      card.className = 'group-card grouped';
+      card.style.borderColor = colorForIndex(idx);
+      card.innerHTML = `<div class="group-header" style="color:${colorForIndex(idx)}"><span>${t('groupLabel', idx + 1)}</span><span class="count-badge">${t('memberCount', mem.length)}</span></div><ul class="member-list">${mem.map(m => '<li style="color:' + colorForIndex(idx) + '">' + escapeHtml(m) + '</li>').join('')}</ul>`;
+      grid.appendChild(card);
+    });
+    D.resultsContainer.appendChild(grid);
+  } else {
+    D.resultsTitle.innerHTML = t('resultsSort');
+    const sh = shuffle(names);
+    savedSort = sh;
+    savedGroups = null;
+    const list = document.createElement('ul');
+    list.className = 'sorted-list';
+    sh.forEach((name, idx) => {
+      const li = document.createElement('li');
+      li.textContent = t('sortItem', idx + 1, name);
+      list.appendChild(li);
+    });
+    D.resultsContainer.appendChild(list);
+  }
+}
+
+function initEvents() {
+  D.addBtn.onclick = addName;
+  if (D.togglePasteBtn) D.togglePasteBtn.onclick = togglePasteNames;
+  if (D.addAllNamesBtn) D.addAllNamesBtn.onclick = addPastedNames;
+  if (D.clearNamesBtn) D.clearNamesBtn.onclick = clearAllNames;
+  D.numGroupsInput.onchange = () => { saveState(); renderGroupsHint(); };
+  D.nameInput.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); addName(); } };
+  D.modeRadios.forEach(r => { r.onchange = () => { D.numGroupsField.classList.toggle('hidden', r.value !== 'group'); saveState(); }; });
+  D.startMarkInput.onchange = () => {
+    const v = parseInt(D.startMarkInput.value, 10) || 0;
+    startMark = v;
+    if (v > 0) {
+      D.goalField.classList.add('hidden');
+      goalMark = 0;
+      decreasingMode = true;
+    } else {
+      D.goalField.classList.remove('hidden');
+      decreasingMode = false;
+      goalMark = parseInt(D.goalMarkInput.value, 10) > 0 ? parseInt(D.goalMarkInput.value, 10) : 10;
+      D.goalMarkInput.value = goalMark;
+    }
+    saveState();
+    renderMarkList();
+  };
+  D.goalMarkInput.onchange = () => { goalMark = parseInt(D.goalMarkInput.value, 10) || 1; saveState(); renderMarkList(); };
+  D.initMarksBtn.onclick = initMarks;
+  D.resetMarksBtn.onclick = () => {
+    if (marks.length === 0) return;
+    marks.forEach(m => { m.currentMark = startMark; m.changes = [startMark]; m.reachedGoal = false; });
+    saveState();
+    renderUI();
+    showToast('Mark history reset.');
+  };
+  D.startBtn.onclick = () => {
+    if (names.length === 0) { showToast(t('toastEmpty')); return; }
+    const mode = document.querySelector('input[name="mode"]:checked').value;
+    marks = [];
+    shiritoriActive = false;
+    shiritoriWords = [];
+    shiritoriLabels = [];
+    shiritoriCurrentIndex = 0;
+    shiritoriLastChar = '';
+    renderResultsFromShuffle(mode);
+    saveResult();
+    renderUI();
+    saveState();
+    D.results.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  };
+  D.resetBtn.onclick = () => {
+    names = []; marks = []; reachedGoals = []; startMark = 0; goalMark = 0; decreasingMode = false; savedGroups = null; savedSort = null; currentResultId = null;
+    D.remarkInput.value = '';
+    shiritoriActive = false; shiritoriWords = []; shiritoriLabels = []; shiritoriCurrentIndex = 0; shiritoriLastChar = '';
+    D.startMarkInput.value = 0;
+    D.goalMarkInput.value = 0;
+    D.goalField.classList.add('hidden');
+    renderNames();
+    D.results.classList.add('hidden');
+    D.markSystem.classList.add('hidden');
+    D.shiritoriSystem.classList.add('hidden');
+    D.remarkSection.classList.add('hidden');
+    D.resultsContainer.innerHTML = '';
+    D.goalAnnounce.classList.remove('show');
+    D.goalAnnounce.classList.add('hidden');
+    D.resetMarksBar.classList.add('hidden');
+    stopConfetti();
+    saveState();
+    D.nameInput.focus();
+  };
+  D.langSelect.onchange = () => setLang(D.langSelect.value);
+  D.themeSelect.onchange = () => setTheme(D.themeSelect.value);
+  D.saveClassBtn.onclick = saveClass;
+  D.updateClassBtn.onclick = updateClass;
+  D.loadClassBtn.onclick = loadClass;
+  D.deleteClassBtn.onclick = deleteClass;
+  if (D.toggleSavedResultsBtn) D.toggleSavedResultsBtn.onclick = toggleSavedResults;
+  if (D.resultClassFilter) D.resultClassFilter.onchange = () => { resultClassFilterValue = D.resultClassFilter.value; saveState(); renderSavedResultsList(); };
+  if (D.toggleShareBtn) D.toggleShareBtn.onclick = toggleShareSection;
+  if (D.connectShareBtn) D.connectShareBtn.onclick = connectShareCode;
+  if (D.generateShareBtn) D.generateShareBtn.onclick = createShareCode;
+  if (D.disconnectShareBtn) D.disconnectShareBtn.onclick = disconnectShare;
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) cloudAutoSync(); });
+  window.addEventListener('focus', cloudAutoSync);
+  if (D.exportBackupBtn) D.exportBackupBtn.onclick = exportBackup;
+  if (D.shareCodeInput) D.shareCodeInput.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); connectShareCode(); } };
+  D.remarkInput.addEventListener('input', syncRemarkToCurrentResult);
+  D.remarkInput.addEventListener('change', syncRemarkToCurrentResult);
+  D.savedClassesSelect.onchange = () => {
+    resultClassFilterValue = D.savedClassesSelect.value || '';
+    if (D.resultClassFilter) D.resultClassFilter.value = resultClassFilterValue;
+    renderSavedResultsList();
+    saveState();
+  };
+  D.startShiritoriBtn.onclick = startShiritori;
+  D.resetShiritoriBtn.onclick = resetShiritori;
+  D.shiritoriSubmitBtn.onclick = shiritoriSubmit;
+  D.shiritoriInput.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); shiritoriSubmit(); } };
+}
+
+function cacheDOM() {
+  D = {
+    nameInput: document.getElementById('nameInput'),
+    addBtn: document.getElementById('addBtn'),
+    classNameInput: document.getElementById('classNameInput'),
+    saveClassBtn: document.getElementById('saveClassBtn'),
+    updateClassBtn: document.getElementById('updateClassBtn'),
+    loadClassBtn: document.getElementById('loadClassBtn'),
+    deleteClassBtn: document.getElementById('deleteClassBtn'),
+    savedClassesSelect: document.getElementById('savedClassesSelect'),
+    savedClassesList: document.getElementById('savedClassesList'),
+    savedResultsList: document.getElementById('savedResultsList'),
+    toggleSavedResultsBtn: document.getElementById('toggleSavedResultsBtn'),
+    resultClassFilter: document.getElementById('resultClassFilter'),
+    resultClassFilterRow: document.getElementById('resultClassFilterRow'),
+    shareCodeInput: document.getElementById('shareCodeInput'),
+    shareStatus: document.getElementById('shareStatus'),
+    toggleShareBtn: document.getElementById('toggleShareBtn'),
+    shareSectionBody: document.getElementById('shareSectionBody'),
+    connectShareBtn: document.getElementById('connectShareBtn'),
+    generateShareBtn: document.getElementById('generateShareBtn'),
+    disconnectShareBtn: document.getElementById('disconnectShareBtn'),
+    exportBackupBtn: document.getElementById('exportBackupBtn'),
+    remarkInput: document.getElementById('remarkInput'),
+    remarkSection: document.getElementById('remarkSection'),
+    namesContainer: document.getElementById('namesContainer'),
+    emptyList: document.getElementById('emptyList'),
+    namesCount: document.getElementById('namesCount'),
+    clearNamesBtn: document.getElementById('clearNamesBtn'),
+    togglePasteBtn: document.getElementById('togglePasteBtn'),
+    pasteNamesArea: document.getElementById('pasteNamesArea'),
+    pasteNamesInput: document.getElementById('pasteNamesInput'),
+    addAllNamesBtn: document.getElementById('addAllNamesBtn'),
+    numGroupsField: document.getElementById('numGroupsField'),
+    numGroupsInput: document.getElementById('numGroups'),
+    numGroupsHint: document.getElementById('numGroupsHint'),
+    startBtn: document.getElementById('startBtn'),
+    results: document.getElementById('results'),
+    resultsContainer: document.getElementById('resultsContainer'),
+    resultsTitle: document.getElementById('resultsTitle'),
+    resetBtn: document.getElementById('resetBtn'),
+    toast: document.getElementById('toast'),
+    langSelect: document.getElementById('langSelect'),
+    markSystem: document.getElementById('markSystem'),
+    startMarkInput: document.getElementById('startMark'),
+    goalField: document.getElementById('goalField'),
+    goalMarkInput: document.getElementById('goalMark'),
+    initMarksBtn: document.getElementById('initMarksBtn'),
+    markList: document.getElementById('markList'),
+    emptyMarks: document.getElementById('emptyMarks'),
+    resetMarksBar: document.getElementById('resetMarksBar'),
+    resetMarksBtn: document.getElementById('resetMarksBtn'),
+    historyList: document.getElementById('historyList'),
+    goalTable: document.getElementById('goalTable'),
+    goalTableBody: document.getElementById('goalTableBody'),
+    goalAnnounce: document.getElementById('goalAnnounce'),
+    announceName: document.getElementById('announceName'),
+    confettiEl: document.getElementById('confetti'),
+    modeRadios: document.querySelectorAll('input[name="mode"]'),
+    startShiritoriBtn: document.getElementById('startShiritoriBtn'),
+    resetShiritoriBtn: document.getElementById('resetShiritoriBtn'),
+    shiritoriSystem: document.getElementById('shiritoriSystem'),
+    shiritoriGame: document.getElementById('shiritoriGame'),
+    shiritoriTurnBadge: document.getElementById('shiritoriTurnBadge'),
+    shiritoriEntryList: document.getElementById('shiritoriEntryList'),
+    shiritoriEmpty: document.getElementById('shiritoriEmpty'),
+    shiritoriInput: document.getElementById('shiritoriInput'),
+    shiritoriSubmitBtn: document.getElementById('shiritoriSubmitBtn'),
+    themeSelect: document.getElementById('themeSelect'),
+  };
+}
+
+function boot() {
+  console.log('[BOOT] starting');
+  cacheDOM();
+  initEvents();
+  document.documentElement.setAttribute('data-theme', currentTheme);
+  D.themeSelect.value = currentTheme;
+  if (!loadState()) {
+    applyTranslations();
+    renderUI();
+  }
+  if (shareCode && cloudConfigured()) { syncWithCloud(shareCode); startCloudPolling(); }
+  console.log('[BOOT] done');
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', boot);
+} else {
+  boot();
+}
+</script>
+
+</body>
+</html>
